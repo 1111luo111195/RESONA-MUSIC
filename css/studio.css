@@ -1,0 +1,47 @@
+.hero-band .news-slide .slide-copy{width:48%;padding-right:0}
+.hero-band .news-slide h2{font-size:clamp(26px,3vw,49px);line-height:1.32;letter-spacing:.01em;text-wrap:balance}
+.hero-band .news-slide p{font-size:clamp(14px,1.2vw,18px);line-height:1.8}
+.hero-band .news-slide:after{background:linear-gradient(90deg,#100f0ee0,transparent 75%)}
+.home-page .interactive-band{background:#eae7e0;color:#262420}
+.home-page .interactive-band .editorial-title h3,.home-page .interactive-band .editorial-title h3 span{color:#36332f}
+.home-page .interactive-band .editorial-title{border-color:#cfcac1}
+.home-page .interactive-band .editorial-panel{box-shadow:none;border:0;background:#fff;padding:clamp(20px,3vw,44px);min-width:0}
+.home-page .interactive-band .deck{background:#232522;color:#faf8f1}
+.home-page .interactive-band .deck h4{color:inherit}
+.scope{margin:auto 0;color:#d7d4cb;font-size:13px}
+#trace{width:100%;display:block;margin:8px auto 15px;filter:saturate(.38)}
+.deck .tone-controls,.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.deck .tone-btn{padding:10px 0;background:none;color:#eeeae1;border:1px solid #ffffff40;font-size:13px;line-height:1.7}
+.deck .tone-btn:is(:hover,.active){background:#e9e3d6;color:#282620}
+.transport,.transport label,.marks,#brands{display:flex;align-items:center;gap:12px}
+.transport{justify-content:space-between;font-size:13px}
+.transport button,#resetPick{padding:7px 0;color:inherit;background:none;border:0;border-bottom:1px solid currentColor}
+#level{width:clamp(65px,10vw,115px);accent-color:#d6ccba}
+#steps{width:100%;height:3px;accent-color:#79644d;border:none}
+#steps::-webkit-progress-bar{background:#eeeae3}
+#steps::-webkit-progress-value{background:#79644d}
+.finder [hidden]{display:none!important}
+.choices{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;gap:10px}
+.choices .quiz-btn{background:#f8f7f4;color:#302e29;padding:10px 0;border:1px solid transparent;font-size:14px;min-width:0}
+.choices .quiz-btn:hover{border-color:#817662}
+.choices .art{height:clamp(100px,11vw,164px);width:100%;margin-bottom:8px;mix-blend-mode:multiply;position:relative}
+.choices .model-photo{height:auto;max-width:100%;margin:auto}
+#budgets button{display:block;width:100%;padding:16px;margin-top:16px}
+#resetPick{align-self:flex-start;font-size:14px}
+.story{background:linear-gradient(#323b32 0 38%,#fff 38%)}
+.shop{display:grid;grid-template-columns:1.8fr 1fr;background:#ede8de}
+.shop img{width:100%;height:100%;min-height:350px;object-fit:cover}
+.shop>div{padding:clamp(26px,4vw,70px);align-self:center}
+.shop small{letter-spacing:.2em;font:12px Georgia}
+.shop h2{margin:22px 0;font-size:clamp(25px,2.3vw,38px);line-height:1.45;font-weight:500}
+.shop p{line-height:2;color:#575348;margin-bottom:28px}
+.shop a{border-bottom:1px solid;padding-bottom:4px}
+.marks{padding-top:25px}
+.marks button{background:none;border:none;font-size:32px;color:#544e46;padding:10px}
+#brands{overflow:auto;scrollbar-width:none;gap:0;scroll-snap-type:x mandatory}
+#brands a{flex:0 0 auto;min-width:150px;padding:18px;text-align:center;scroll-snap-align:start;font:bold 23px Georgia;color:#383735}
+#brands a:nth-child(3n){font:italic bold 24px Georgia}
+#brands a:nth-child(3n+1){font:700 18px Arial;letter-spacing:.05em;text-transform:uppercase}
+#brands a:hover{text-decoration:underline}
+@media(max-width:900px){.home-page .interactive-grid,.shop{grid-template-columns:1fr}.shop img{min-height:0;aspect-ratio:1.8}.choices .art{height:132px}}
+@media(max-width:680px){.hero-band .news-slide .slide-copy{width:100%;padding:0 36px 48px;justify-content:flex-end}.hero-band .news-slide .slide-visual img{object-position:73% center}.hero-band .news-slide:after{background:linear-gradient(transparent 10%,#100e0bd9 68%)}.hero-band .news-slide h2{font-size:25px;margin-bottom:10px}.hero-band .news-slide .slide-link{margin-top:14px}.deck .tone-btn{font-size:11px}.home-page .interactive-band .editorial-panel h4{font-size:19px}.home-page .interactive-band .editorial-panel{padding:18px}.choices{gap:5px}.choices .quiz-btn{font-size:12px}.choices .art{height:90px}#brands a{min-width:125px}.marks{gap:2px}}
