@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RESONA MUSIC 樂器線上商城</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/features.css">
+  <link rel="stylesheet" href="css/resona.css">
+<link rel="stylesheet" href="css/resona-icons.css">
+  <link rel="stylesheet" href="css/home-enhancements.css">
+<link rel="stylesheet" href="css/studio.css"><link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="home-page">
+  <main class="home-main">
+    <section class="hero-band" aria-label="首頁輪播">
+      <div class="carousel" id="carousel">
+        <div class="carousel-track" id="track"></div>
+        <button class="arrow prev" id="prev" aria-label="上一則">‹</button>
+        <button class="arrow next" id="next" aria-label="下一則">›</button>
+        <div class="dots" id="dots"></div>
+      </div>
+    </section>
+    <section class="home-section home-news">
+      <div class="section-title editorial-title"><h3>Journal <span>最新消息</span></h3><a href="news.html">查看更多</a></div>
+      <div class="news-row" id="news"></div>
+    </section>
+    <section class="category-band"><div class="home-section">
+      <div class="section-title editorial-title"><h3>Find Your Instrument <span>樂器分類</span></h3><a href="products.html">全部商品</a></div>
+      <div class="category-grid" id="categories"></div>
+    </div></section>
+    <section class="home-section home-hot">
+      <div class="section-title editorial-title"><h3>Selected Instruments <span>熱門商品</span></h3><a href="products.html?sort=rating">查看全部 ↗</a></div>
+      <div id="search"></div>
+      <div class="product-grid" id="hot"></div>
+    </section>
+        <section class="vibe-band"><div class="home-section">
+      <div class="section-title editorial-title"><h3>Shop by Vibe <span>情境與曲風導購</span></h3><a href="products.html">探索全部 ↗</a></div>
+      <div class="vibe-grid">
+        <a class="vibe-card" href="products.html?category=electric">
+          <div class="vibe-photo vibe-photo-indie" aria-hidden="true"></div>
+          <div>
+            <div class="vibe-card-head"><span class="vibe-en">Indie &amp; Rock</span><span class="vibe-arrow">↗</span></div>
+            <strong>日系搖滾 / 獨立樂團</strong>
+          </div>
+          <span>清脆單線圈與動態破音，適合樂團排練與現場演出。</span>
+        </a>
+        <a class="vibe-card" href="products.html?category=acoustic">
+          <div class="vibe-photo vibe-photo-acoustic" aria-hidden="true"></div>
+          <div>
+            <div class="vibe-card-head"><span class="vibe-en">Singer-Songwriter</span><span class="vibe-arrow">↗</span></div>
+            <strong>木吉他自彈自唱</strong>
+          </div>
+          <span>溫暖木質共鳴與舒適弦距，宿舍與咖啡廳都適合。</span>
+        </a>
+        <a class="vibe-card" href="products.html?category=amps">
+          <div class="vibe-photo vibe-photo-practice" aria-hidden="true"></div>
+          <div>
+            <div class="vibe-card-head"><span class="vibe-en">Dorm &amp; Practice</span><span class="vibe-arrow">↗</span></div>
+            <strong>安靜居家練習配置</strong>
+          </div>
+          <span>支援耳機輸出的綜合效果器與小型音箱，不怕吵到室友。</span>
+        </a>
+        <a class="vibe-card" href="products.html?category=accessory">
+          <div class="vibe-photo vibe-photo-essentials" aria-hidden="true"></div>
+          <div>
+            <div class="vibe-card-head"><span class="vibe-en">Starter Essentials</span><span class="vibe-arrow">↗</span></div>
+            <strong>新手入門必備周邊</strong>
+          </div>
+          <span>導線、調音器、移調夾與琴袋一次備齊，開箱即彈。</span>
+        </a>
+      </div>
+    </div></section>
+
+    <section class="interactive-band"><div class="home-section">
+      <div class="section-title editorial-title"><h3>Interactive Studio <span>選琴與音色體驗</span></h3></div>
+      <div class="interactive-grid">
+<div class="editorial-panel deck">
+<h4>Tone Studio 線上音色試聽</h4>
+<div class="scope"><canvas width="850" height="155" id="trace" aria-hidden="true"></canvas><span id="tone-status" aria-live="polite">選擇音色，試聽合成和弦</span></div>
+<div class="tone-controls"><button class="tone-btn" data-mode="clean">Clean<br>清音</button><button class="tone-btn" data-mode="overdrive">Overdrive<br>破音</button><button class="tone-btn" data-mode="acoustic">Acoustic<br>木吉他</button><button class="tone-btn" data-mode="piano">Piano<br>鋼琴</button></div>
+<div class="transport"><button id="playTone">播放清音</button><label>音量 <input id="level" type="range" value="55" aria-label="音量"></label></div>
+</div>
+<div class="editorial-panel finder"><h4>Gear Finder 新手選琴小幫手</h4>
+<progress id="steps" max="3" value="1" aria-label="選琴進度"></progress>
+<div id="types"><p>第一步　想試試哪種樂器？</p><div class="choices"><button class="quiz-btn" data-group="type" data-value="acoustic">木吉他</button><button class="quiz-btn" data-group="type" data-value="electric">電吉他</button><button class="quiz-btn" data-group="type" data-value="keyboard">數位鋼琴</button></div></div>
+<div id="budgets" hidden><p id="picked"></p><button class="quiz-btn" data-group="budget" data-value="low">NT$ 10,000 以下</button><button class="quiz-btn" data-group="budget" data-value="high">超過 NT$ 10,000</button></div>
+<div id="quiz-result" class="quiz-result" aria-live="polite"></div><button hidden id="resetPick">重新選擇</button></div>
+</div></div></section>
+    <section class="guide-band" aria-labelledby="guide-home-title">
+      <div class="home-section">
+        <div class="section-title editorial-title"><h3 id="guide-home-title">Gear Journal <span>編輯專欄與選購指南</span></h3><a href="guides.html">查看全部</a></div>
+        <div class="guide-home-grid">
+          <a class="guide-home-card" href="guides.html#first-electric">
+            <span class="guide-topic">新手入門</span>
+            <h4>第一把電吉他怎麼挑？SSS 與 HSS 拾音器配置全解析</h4>
+            <p>從清亮單線圈到厚實雙線圈，了解不同配置如何影響你的選琴方向。</p>
+            <span class="guide-read">閱讀文章</span>
+          </a>
+          <a class="guide-home-card" href="guides.html#guitar-care">
+            <span class="guide-topic">器材保養</span>
+            <h4>台灣潮濕氣候必看！木吉他防潮與日常保養指南</h4>
+            <p>認識溫濕度對木材的影響，掌握清潔、收納與弦線保養的基本方法。</p>
+            <span class="guide-read">閱讀文章</span>
+          </a>
+          <a class="guide-home-card" href="guides.html#practice-amp">
+            <span class="guide-topic">宿舍練習</span>
+            <h4>深夜也能自在練琴：小型音箱與耳機配置怎麼選？</h4>
+            <p>從耳機輸出、音色切換到體積與操作，找到適合居家練習的設備。</p>
+            <span class="guide-read">閱讀文章</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="service-band"><div class="home-section">
+      <div class="section-title editorial-title"><h3>Workshop <span>樂器維修與保養預約</span></h3></div>
+      <div class="service-layout">
+        <div class="service-list">
+          <div class="service-row">
+            <div><strong>基本換弦與指板清潔</strong><small>含檸檬油指板保養、琴身擦拭與基礎音準調整</small></div>
+            <span class="service-price">NT$ 350</span>
+          </div>
+          <div class="service-row">
+            <div><strong>全琴手感調整 (Full Setup)</strong><small>Truss Rod 琴頸曲度校正、弦距最佳化與八度音精調</small></div>
+            <span class="service-price">NT$ 1,200</span>
+          </div>
+          <div class="service-row">
+            <div><strong>電路與拾音器檢修</strong><small>接地雜音排除、可變電阻清潔與輸出孔更換</small></div>
+            <span class="service-price">NT$ 600 起</span>
+          </div>
+          <div class="service-row">
+            <div><strong>Resona 出貨前技師全檢</strong><small>凡於本站購買之樂器，出貨前均完成弦距與音準確認</small></div>
+            <span class="service-price">免費服務</span>
+          </div>
+        </div>
+        <form class="service-form" id="service-form">
+          <h5>預約門市技師服務</h5>
+          <label>您的稱呼<input type="text" name="name" placeholder="請輸入姓名" required></label>
+          <label>服務項目
+            <select name="service">
+              <option>基本換弦與指板清潔</option>
+              <option>全琴手感調整 (Full Setup)</option>
+              <option>電路與拾音器檢修</option>
+            </select>
+          </label>
+          <label>期望日期<input type="date" name="date" required></label>
+          <button type="submit">送出預約申請</button>
+        </form>
+      </div>
+    </div></section>
+    <section class="home-section project-links">
+      <div class="section-title editorial-title"><h3>More from Resona <span>更多服務與專題資訊</span></h3></div>
+    <div class="home-feature-grid">
+      <a class="home-feature-card" href="team.html"><span class="f-ico">👥</span><strong>組員介紹與心得</strong><span>查看專題分工與學習心得</span></a>
+      <a class="home-feature-card" href="guestbook.html"><span class="f-ico">💬</span><strong>顧客留言板</strong><span>支援中文留言，最新發表置頂</span></a>
+      <a class="home-feature-card" href="member.html?tab=coupons"><span class="f-ico">🎫</span><strong>會員專屬優惠</strong><span>滿 NT$3,000 免運＋優惠碼折扣</span></a>
+      <div class="home-feature-card"><span class="f-ico">📊</span><strong>本站累計訪客數</strong><span style="font-size:18px;font-weight:800;color:var(--brown);"><span class="visit-count">0</span> 人次</span></div>
+    </div>
+
+    </section>
+<section class="story"><div class="home-section">
+<div class="shop"><img src="images/campaign-story.jpg" alt="木質展間裡的吉他牆" loading="lazy">
+<div><small>RESONA MUSIC</small><h2>從第一個和弦<br>到第一次上台</h2><p>在 RESONA，選琴從你喜歡的歌開始。試聽清音與破音，挑一把拿起來就想彈的琴，再找齊練團和上台需要的配備。</p><a href="about.html">認識我們 ↗</a></div></div>
+<nav class="marks" aria-label="依品牌選購"><button aria-label="上一組品牌">‹</button><div id="brands"></div><button aria-label="下一組品牌">›</button></nav></div></section>
+</main>
+
+  <script src="js/data.js"></script>
+  <script src="js/backend.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/index.js"></script>
+<script src="js/resona-icons.js"></script>
+  <script src="js/home-enhancements.js"></script>
+</body>
+</html>

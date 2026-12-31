@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>顧客留言板｜RESONA MUSIC</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/features.css">
+  <link rel="stylesheet" href="css/resona.css">
+<link rel="stylesheet" href="css/resona-icons.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <main style="max-width:800px">
+    <div class="breadcrumb"><a href="index.html">🏠 首頁</a> › <span>顧客留言板</span></div>
+    <form class="card" id="gbForm">
+      <h2 style="margin-bottom:12px">💬 顧客留言板</h2>
+      <div class="form-row">
+        <div class="form-group"><label>暱稱 *</label><input class="form-control" name="author" maxlength="80" required></div>
+        <div class="form-group"><label>標題</label><input class="form-control" name="title" maxlength="120"></div>
+      </div>
+      <div class="form-group"><label>留言內容 *</label><textarea class="form-control" name="content" rows="3" maxlength="2000" required placeholder="歡迎分享購物或試琴心得～"></textarea></div>
+      <button class="btn btn-primary">發表留言</button>
+      <p class="msg-error" id="gbErr"></p>
+      <p style="font-size:13px;color:var(--muted);margin-top:6px">訪客也可以留言；登入會員發表的留言可以由本人刪除。</p>
+    </form>
+    <div id="list"></div>
+  </main>
+  <script src="js/data.js"></script>
+  <script src="js/backend.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/guestbook.js"></script>
+<script src="js/resona-icons.js"></script>
+</body>
+</html>

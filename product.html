@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>商品介紹｜RESONA MUSIC</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/features.css">
+  <link rel="stylesheet" href="css/resona.css">
+<link rel="stylesheet" href="css/resona-icons.css">
+  <link rel="stylesheet" href="css/home-enhancements.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <main>
+    <!-- nav：搜尋 + 麵包屑 -->
+    <div id="search"></div>
+    <div class="breadcrumb" id="breadcrumb"></div>
+
+    <!-- section1：商品展示 -->
+    <div class="product-main" id="main">
+      <div class="gallery">
+        <div class="main-img">
+          <button class="arrow prev" id="imgPrev">‹</button>
+          <div id="mainImg"></div>
+          <button class="arrow next" id="imgNext">›</button>
+        </div>
+        <div class="thumbs" id="thumbs"></div>
+        <p id="photoReference" style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6" hidden></p>
+      </div>
+      <div class="detail">
+        <h1 id="name"></h1>
+        <div class="sku" id="sku"></div>
+        <div class="price" id="price"></div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span>數量</span>
+          <div class="qty">
+            <button id="minus">−</button><input id="qty" value="1" inputmode="numeric"><button id="plus">＋</button>
+          </div>
+          <small id="stock" style="color:var(--muted)"></small>
+        </div>
+        <div class="actions">
+          <button class="btn btn-outline" id="favBtn">♡ 加入收藏</button>
+          <button class="btn btn-primary" id="addCart">🛒 加入購物車</button>
+          <button class="btn btn-light buy" id="buyNow">立即購買</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- section2：商品詳細資訊（分頁） -->
+    <div class="tabs" id="tabs">
+      <button class="active" data-tab="intro">產品介紹</button>
+      <button data-tab="spec">商品規格</button>
+      <button data-tab="review">顧客評價</button>
+    </div>
+    <div class="tab-panel" id="panel"></div>
+
+    <!-- section3：相關商品 -->
+    <section class="related">
+      <div class="section-title"><h3>相關商品</h3><a id="moreLink" href="products.html">查看更多 ›</a></div>
+      <div class="product-grid" id="related"></div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/backend.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/product.js"></script>
+<script src="js/resona-icons.js"></script>
+  <script src="js/home-enhancements.js"></script>
+</body>
+</html>

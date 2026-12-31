@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>組員介紹與心得｜RESONA MUSIC</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/features.css">
+  <link rel="stylesheet" href="css/resona.css">
+<link rel="stylesheet" href="css/resona-icons.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <main>
+    <div class="breadcrumb"><a href="index.html">🏠 首頁</a> › <span>組員介紹與心得</span></div>
+    <div class="card">
+      <h2 style="margin-bottom:8px">👥 組員介紹與心得</h2>
+      <div id="summary" style="font-size:14px;line-height:1.8"></div>
+    </div>
+    <div class="team-grid" id="team"></div>
+  </main>
+  <script src="js/data.js"></script>
+  <script src="js/backend.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    /* 組員介紹（資料在 js/data.js 的 team，可直接修改心得內容） */
+    (async () => {
+      const team = await api('/api/team');
+      const names = g => team.filter(m => m.group === g).map(m => m.name).join('、');
+      $('#summary').innerHTML = `<strong>工作分配：</strong><br>${esc(names('前台'))}：前台<br>${esc(names('後台'))}：後台`;
+      $('#team').innerHTML = team.map(m => `
+        <div class="team-card">
+          <div class="team-avatar">${m.group === '前台' ? '🎨' : '🛠️'}</div>
+          <strong style="font-size:18px">${esc(m.name)}</strong> <small style="color:var(--muted)">${esc(m.studentId)}</small><br>
+          <span class="team-role">${esc(m.role)}</span>
+          <div class="team-reflection"><strong style="font-size:13px;color:var(--muted)">成員心得：</strong>${esc(m.reflection) || '<span style="color:var(--muted)">（尚未填寫）</span>'}</div>
+        </div>`).join('');
+    })();
+  </script>
+<script src="js/resona-icons.js"></script>
+</body>
+</html>

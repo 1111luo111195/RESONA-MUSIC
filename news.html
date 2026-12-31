@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>最新消息｜RESONA MUSIC</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/features.css">
+  <link rel="stylesheet" href="css/resona.css">
+<link rel="stylesheet" href="css/resona-icons.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <main style="max-width:800px">
+    <div class="breadcrumb"><a href="index.html">🏠 首頁</a> › <a href="news.html">最新消息</a></div>
+    <div id="content"></div>
+  </main>
+  <script src="js/data.js"></script>
+  <script src="js/backend.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    /* 最新消息列表 / 單篇內容 */
+    (async () => {
+      const id = qs('id');
+      if (id) {
+        try {
+          const n = await api('/api/news/' + id);
+          document.title = n.title + '｜RESONA MUSIC';
+          $('#content').innerHTML = `<article class="card">
+            <span class="status">${esc(n.tag)}</span>
+            <h2 style="margin:10px 0 4px">${esc(n.title)}</h2>
+            <time style="color:var(--muted);font-size:14px">${n.date}</time>
+            <p style="margin-top:16px;white-space:pre-line">${esc(n.content)}</p>
+          </article><a class="btn btn-outline" href="news.html">‹ 回消息列表</a>`;
+        } catch (e) { $('#content').innerHTML = '<div class="empty">找不到這則消息</div>'; }
+        return;
+      }
+      const type = qs('type') || '';
+      const list = await api('/api/news' + (type ? '?type=' + type : ''));
+      $('#content').innerHTML = `
+        <div class="chips">
+          <a href="news.html" class="${!type ? 'active' : ''}">全部</a>
+          <a href="news.html?type=news" class="${type === 'news' ? 'active' : ''}">最新消息</a>
+          <a href="news.html?type=event" class="${type === 'event' ? 'active' : ''}">活動公告</a>
+        </div>` + list.map(n => `
+        <a class="card" style="display:block" href="news.html?id=${n.id}">
+          <span class="status">${esc(n.tag)}</span> <time style="color:var(--muted);font-size:13px">${n.date}</time>
+          <h3 style="margin:6px 0 2px">${esc(n.title)}</h3>
+          <p style="color:var(--muted);font-size:14px">${esc(n.content)}</p>
+        </a>`).join('');
+    })();
+  </script>
+<script src="js/resona-icons.js"></script>
+</body>
+</html>
