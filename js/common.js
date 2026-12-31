@@ -250,7 +250,7 @@ function renderLayout() {
         <a class="icon-btn" href="member.html" aria-label="會員" title="${user ? esc(user.name) : '會員登入'}">${ICONS.user}</a>
         <a class="icon-btn" href="cart.html" aria-label="購物車">${ICONS.cart}<span class="cart-badge">0</span></a>
       </div>
-    </div><nav class="resona-nav" aria-label="主要導覽"><a href="index.html">首頁</a><a href="products.html">全部商品</a>${Object.entries(CATEGORY_NAME).map(([k,v])=>`<a href="products.html?category=${k}">${esc(v)}</a>`).join('')}<a href="news.html">最新消息</a><a href="about.html">關於我們</a></nav></header>
+    </div><nav class="resona-nav" aria-label="主要導覽"><a href="index.html">首頁</a><a href="products.html">全部商品</a>${Object.entries(CATEGORY_NAME).map(([k,v])=>`<a href="products.html?category=${k}">${esc(v)}</a>`).join('')}<a href="news.html">最新消息</a><a href="guestbook.html">留言板</a><a href="guides.html">選購指南</a><a href="about.html">關於我們</a></nav></header>
     <div class="nav-mask" id="navMask"></div>
     <nav class="side-nav" id="sideNav">
       <div class="nav-head"><strong>${user ? '嗨，' + esc(user.name) : '歡迎光臨'}</strong><button class="icon-btn" id="navClose">✕</button></div>
