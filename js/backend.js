@@ -78,6 +78,11 @@ const Backend = (() => {
     localStorage.setItem(key, '1');
   }
   migrateGear();
+  function uniqueId(name, list) {
+    const key = PREFIX + 'highwater_' + name;
+    const id = Math.max(nextId(list), Number(localStorage.getItem(key) || 0) + 1, nextId(SEED_DATA[name] || []));
+    localStorage.setItem(key, String(id)); return id;
+  }
   function nextId(list) { return list.reduce((m, x) => Math.max(m, x.id), 0) + 1; }
 
   /* ---------- 密碼雜湊（簡易版，課程展示用） ---------- */
@@ -103,7 +108,8 @@ const Backend = (() => {
   }
 
   /* ---------- 登入狀態 ---------- */
-  const sessions = new Map(Object.entries(JSON.parse(localStorage.getItem(PREFIX + 'sessions') || '{}')));
+  let sessions;
+  function refreshSessions() { sessions = new Map(Object.entries(JSON.parse(localStorage.getItem(PREFIX + 'sessions') || '{}'))); }
   function saveSessions() { localStorage.setItem(PREFIX + 'sessions', JSON.stringify(Object.fromEntries(sessions))); }
   function currentUser(token) {
     const userId = sessions.get(token);
@@ -198,7 +204,7 @@ const Backend = (() => {
     const users = load('users');
     if (users.some(u => u.username === username)) return [409, { error: '此帳號已被註冊' }];
     const user = {
-      id: nextId(users), username, password: hashPassword(password), name, email, phone: phone || '',
+      id: uniqueId('users', users), username, password: hashPassword(password), name, email, phone: phone || '',
       address: '', role: 'member', favorites: [], disabled: false, createdAt: today()
     };
     users.push(user);
@@ -260,9 +266,14 @@ const Backend = (() => {
 
     const products = load('products');
     const lines = [];
+    const combined = new Map();
     for (const it of items) {
-      const p = products.find(p => p.id === Number(it.id));
-      const qty = Math.floor(Number(it.qty));
+      const id = Number(it?.id), qty = Number(it?.qty);
+      if (!Number.isSafeInteger(id) || !Number.isSafeInteger(qty) || qty <= 0) return [400, { error: '數量錯誤' }];
+      combined.set(id, (combined.get(id) || 0) + qty);
+    }
+    for (const [id, qty] of combined) {
+      const p = products.find(p => p.id === id);
       if (!p) return [400, { error: '有商品已下架，請重新整理購物車' }];
       if (!(qty > 0)) return [400, { error: '數量錯誤' }];
       if (p.stock < qty) return [400, { error: `「${p.name}」庫存不足（剩 ${p.stock} 件）` }];
@@ -333,6 +344,7 @@ const Backend = (() => {
   route('GET', '/api/admin/stats', () => {
     const orders = load('orders').filter(o => o.status !== '已取消');
     return [200, {
+      visitors: load('counter'),
       users: load('users').filter(u => u.role === 'member').length,
       products: load('products').length,
       orders: orders.length,
@@ -358,7 +370,11 @@ const Backend = (() => {
   }, { admin: true });
   route('DELETE', '/api/admin/users/:id', ({ params, user }) => {
     if (Number(params.id) === user.id) return [400, { error: '不能刪除自己的帳號' }];
-    save('users', load('users').filter(u => u.id !== Number(params.id)));
+    const list = load('users');
+    if (!list.some(x => x.id === Number(params.id))) return [404, { error: '找不到資料' }];
+    const key = PREFIX + 'highwater_users';
+    localStorage.setItem(key, String(Math.max(Number(localStorage.getItem(key) || 0), nextId(list)-1)));
+    save('users', list.filter(x => x.id !== Number(params.id)));
     return [200, { ok: true }];
   }, { admin: true });
 
@@ -375,8 +391,9 @@ const Backend = (() => {
   route('POST', '/api/admin/products', ({ body }) => {
     if (!body.name || !body.category || body.price === undefined) return [400, { error: '名稱、分類、價格為必填' }];
     const products = load('products');
-    const p = cleanProduct(body, { id: nextId(products), reviews: [], specs: {}, hot: false, image: '', color: '#c8a27a', createdAt: today() });
+    const p = cleanProduct(body, { id: uniqueId('products', products), reviews: [], specs: {}, hot: false, image: '', color: '#c8a27a', createdAt: today() });
     if (!p.sku) p.sku = 'A' + String(p.id).padStart(4, '0');
+    if (products.some(x => x.sku === p.sku)) return [409, { error: '商品編號重複' }];
     products.push(p);
     save('products', products);
     return [201, p];
@@ -386,11 +403,16 @@ const Backend = (() => {
     const p = products.find(x => x.id === Number(params.id));
     if (!p) return [404, { error: '找不到商品' }];
     cleanProduct(body, p);
+    if (!p.name.trim() || !p.sku.trim() || products.some(x => x.id !== p.id && x.sku === p.sku)) return [400, { error: '商品名稱或編號無效、重複' }];
     save('products', products);
     return [200, p];
   }, { admin: true });
   route('DELETE', '/api/admin/products/:id', ({ params }) => {
-    save('products', load('products').filter(p => p.id !== Number(params.id)));
+    const list = load('products');
+    if (!list.some(x => x.id === Number(params.id))) return [404, { error: '找不到資料' }];
+    const key = PREFIX + 'highwater_products';
+    localStorage.setItem(key, String(Math.max(Number(localStorage.getItem(key) || 0), nextId(list)-1)));
+    save('products', list.filter(x => x.id !== Number(params.id)));
     return [200, { ok: true }];
   }, { admin: true });
 
@@ -407,6 +429,16 @@ const Backend = (() => {
     if (!o) return [404, { error: '找不到訂單' }];
     if (!ORDER_STATUS.includes(body.status)) return [400, { error: '狀態錯誤' }];
     if (body.status === '已取消' && o.status !== '已取消') restock(o);
+    if (o.status === '已取消' && body.status !== '已取消') {
+      const products = load('products'), quantities = new Map();
+      for (const l of o.items) quantities.set(l.id, (quantities.get(l.id) || 0) + l.qty);
+      for (const [id, qty] of quantities) {
+        const p = products.find(p => p.id === id);
+        if (!p || p.stock < qty) return [400, { error: '商品已下架或庫存不足，無法恢復訂單' }];
+      }
+      for (const [id, qty] of quantities) products.find(p => p.id === id).stock -= qty;
+      save('products', products);
+    }
     o.status = body.status;
     save('orders', orders);
     return [200, o];
@@ -433,7 +465,11 @@ const Backend = (() => {
     return [200, n];
   }, { admin: true });
   route('DELETE', '/api/admin/news/:id', ({ params }) => {
-    save('news', load('news').filter(n => n.id !== Number(params.id)));
+    const list = load('news');
+    if (!list.some(x => x.id === Number(params.id))) return [404, { error: '找不到資料' }];
+    const key = PREFIX + 'highwater_news';
+    localStorage.setItem(key, String(Math.max(Number(localStorage.getItem(key) || 0), nextId(list)-1)));
+    save('news', list.filter(x => x.id !== Number(params.id)));
     return [200, { ok: true }];
   }, { admin: true });
 
@@ -443,6 +479,7 @@ const Backend = (() => {
     const code = codeInput.trim().toUpperCase();
     const c = load('coupons').find(c => c.code.toUpperCase() === code && c.active);
     if (!c) return { error: '優惠代碼無效或已停用' };
+    if (!Number.isFinite(c.value) || c.value <= 0 || (c.type === 'percent' && (c.value < 1 || c.value > 99))) return { error: '優惠券設定錯誤' };
     if (c.firstOnly && load('orders').some(o => o.userId === user.id && o.status !== '已取消'))
       return { error: `優惠券「${c.code}」僅限首購使用` };
     const elig = c.category
@@ -455,7 +492,8 @@ const Backend = (() => {
   route('GET', '/api/coupons', () => [200, load('coupons').filter(c => c.active)]);
   route('POST', '/api/coupons/check', ({ body, user }) => {
     const products = load('products');
-    const lines = (body.items || []).map(it => {
+    if (!Array.isArray(body.items) || !body.items.length || body.items.some(it => !Number.isSafeInteger(Number(it?.qty)) || Number(it.qty) <= 0 || !products.some(p => p.id === Number(it.id)))) return [400, { error: '購物車商品或數量錯誤' }];
+    const lines = body.items.map(it => {
       const p = products.find(p => p.id === Number(it.id));
       return p ? { id: p.id, subtotal: p.price * Number(it.qty) } : null;
     }).filter(Boolean);
@@ -521,7 +559,7 @@ const Backend = (() => {
   route('POST', '/api/admin/coupons', ({ body }) => {
     const list = load('coupons');
     const c = cleanCoupon(body, { id: nextId(list), active: true, firstOnly: false, category: null, min: 0, description: '' });
-    if (!c.code || !c.title || !c.value) return [400, { error: '代碼、名稱、折扣為必填' }];
+    if (!c.code || !c.title || !Number.isFinite(c.value) || c.value <= 0 || !Number.isFinite(c.min)) return [400, { error: '代碼、名稱、折扣為必填' }];
     if (c.type === 'percent' && (c.value < 1 || c.value > 99)) return [400, { error: '折扣比例請填 1–99（例如 90 代表 9 折）' }];
     if (list.some(x => x.code === c.code)) return [409, { error: '優惠代碼重複' }];
     list.push(c); save('coupons', list);
@@ -532,12 +570,17 @@ const Backend = (() => {
     const c = list.find(x => x.id === Number(params.id));
     if (!c) return [404, { error: '找不到優惠券' }];
     cleanCoupon(body, c);
+    if (!c.code || !c.title || !Number.isFinite(c.value) || c.value <= 0 || !Number.isFinite(c.min) || (c.type === 'percent' && (c.value < 1 || c.value > 99))) return [400, { error: '優惠券資料或折扣範圍錯誤' }];
     if (list.some(x => x.id !== c.id && x.code === c.code)) return [409, { error: '優惠代碼重複' }];
     save('coupons', list);
     return [200, c];
   }, { admin: true });
   route('DELETE', '/api/admin/coupons/:id', ({ params }) => {
-    save('coupons', load('coupons').filter(c => c.id !== Number(params.id)));
+    const list = load('coupons');
+    if (!list.some(x => x.id === Number(params.id))) return [404, { error: '找不到資料' }];
+    const key = PREFIX + 'highwater_coupons';
+    localStorage.setItem(key, String(Math.max(Number(localStorage.getItem(key) || 0), nextId(list)-1)));
+    save('coupons', list.filter(x => x.id !== Number(params.id)));
     return [200, { ok: true }];
   }, { admin: true });
 
@@ -564,6 +607,7 @@ const Backend = (() => {
     if (!r) return [404, { error: '找不到 API' }];
     const m = u.pathname.match(r.regex);
     const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
+    refreshSessions();
     const user = currentUser(token);
     if ((r.auth || r.admin) && !user) return [401, { error: '請先登入會員' }];
     if (r.admin && user.role !== 'admin') return [403, { error: '需要管理員權限' }];
@@ -575,7 +619,7 @@ const Backend = (() => {
     }
   }
   function reset() {
-    Object.keys(localStorage).filter(k => k.startsWith(PREFIX)).forEach(k => localStorage.removeItem(k));
+    Object.keys(localStorage).filter(k => k.startsWith(PREFIX) && k !== PREFIX + 'counter').forEach(k => localStorage.removeItem(k));
   }
   return { handle, reset };
 })();

@@ -17,6 +17,7 @@ async function boot() {
   go(location.hash.slice(1) || 'dashboard');
 }
 function showLogin(msg = '') {
+  $('#side').classList.add('hidden'); $('#main').classList.add('hidden');
   $('#loginView').classList.remove('hidden');
   $('#loginErr').textContent = msg;
 }
@@ -64,6 +65,7 @@ async function dashboard() {
   $('#main').innerHTML = `
     <h2>📊 總覽 <button class="btn btn-sm btn-danger" id="resetAll">重設所有資料</button></h2>
     <div class="stat-grid">
+      <div class="stat"><div class="num" id="adminVisitCount">${Number(s.visitors).toLocaleString()}</div><div class="lbl">累積訪客人次</div></div>
       <div class="stat"><div class="num">${s.users}</div><div class="lbl">會員人數</div></div>
       <div class="stat"><div class="num">${s.products}</div><div class="lbl">商品數量</div></div>
       <div class="stat"><div class="num">${s.orders}</div><div class="lbl">有效訂單</div></div>
@@ -159,7 +161,7 @@ async function products() {
     if (b.dataset.edit) productForm(list.find(p => p.id == b.dataset.edit), cats);
     if (b.dataset.del) {
       if (!confirm('確定要刪除（下架）這個商品嗎？')) return;
-      await api('/api/admin/products/' + b.dataset.del, { method: 'DELETE' }).catch(err => toast(err.message));
+      try { await api('/api/admin/products/' + b.dataset.del, { method: 'DELETE' }); } catch (err) { toast(err.message); return; }
       toast('商品已刪除'); products();
     }
   };
@@ -360,3 +362,7 @@ async function guestbook() {
 }
 
 boot();
+
+window.addEventListener('storage', e => { if (e.key === 'token' || e.key === 'musicshop_sessions' || e.key === 'musicshop_users' || e.key === null) { if (!Auth.token()) showLogin('請重新登入'); else api('/api/me').then(u => { if (u.role !== 'admin') showLogin('權限已變更'); }).catch(() => showLogin('請重新登入')); } });
+
+window.addEventListener('storage', e => { if (e.key === 'musicshop_counter' || e.key === null) { const el = document.getElementById('adminVisitCount'); if (el) api('/api/admin/stats').then(s => { el.textContent = Number(s.visitors).toLocaleString(); }).catch(() => {}); } });

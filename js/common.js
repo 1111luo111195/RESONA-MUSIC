@@ -282,7 +282,7 @@ function renderLayout() {
         <div class="col"><h5>會員與法規</h5><a href="member.html?tab=register">加入會員</a><a href="about.html#rights">會員優惠與權益</a><a href="about.html#privacy">個資與 Cookie 聲明</a></div>
       </div>
       <div class="copyright">© 2026 RESONA MUSIC 樂器線上商城｜多媒體程式設計期末專案<br>
-        <span class="counter-badge">👥 累計訪客：<span class="visit-count">0</span> 人次</span></div>
+        <span class="counter-badge">累積訪客：<span class="visit-count">0</span> 人次</span></div>
     </footer>
     <div class="cookie-banner hidden" id="cookieBanner">
       <p>為提供購物體驗與登入狀態，本網站會在瀏覽器儲存必要資料（localStorage）及 Cookie 偏好（詳見 <a href="about.html#privacy">個資保護與 Cookie 聲明</a>）。</p>
@@ -326,6 +326,12 @@ function renderLayout() {
   api('/api/counter', { method: counted ? 'GET' : 'POST' }).then(r => {
     sessionStorage.setItem('visitCounted', '1');
     $$('.visit-count').forEach(el => el.textContent = r.count.toLocaleString());
+  });
+
+  window.addEventListener('storage', e => {
+    if (e.key === 'musicshop_counter' || e.key === null) api('/api/counter').then(r => {
+      $$('.visit-count').forEach(el => el.textContent = Number(r.count).toLocaleString());
+    }).catch(() => {});
   });
 
   // Cookie 同意提示
