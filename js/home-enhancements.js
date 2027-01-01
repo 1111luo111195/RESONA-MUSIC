@@ -1,8 +1,8 @@
-/* V26 前台基礎課程版
- * 【進階功能專用】Web Audio API、Canvas、requestAnimationFrame、ResizeObserver、matchMedia、Set、區塊作用域、比較與推薦。為保留原有互動效果，並非課堂基礎範圍。
- * 課內重點：Ch01–06 的 var、function、if/else、for、陣列、物件、DOM。
- * CourseList 是專題自己的迴圈工具，保留於需要回呼的區段。
- */
+/* 課程版 V24｜首頁互動：點擊事件、條件判斷、函式、迴圈與 DOM。
+進階保留：Web Audio API、Canvas、requestAnimationFrame、ResizeObserver、matchMedia、Set、Promise / async/await、商品比較與推薦。音色為合成示範。
+課內：Ch01–06 的傳統 function、var、if/else、陣列、迴圈、DOM。
+CourseList 是本專題自訂的 for 迴圈工具（見 course-helpers.js）；let/const 用於保留區塊作用域。
+標註進階的語法為維持原功能而保留，不需假稱為課堂教過。 */
 /* RESONA MUSIC — 全站互動功能擴充（首頁、商品列表比較器、商品單頁試聽與配件加購） */
 (function () {
   /* =========================================================
@@ -150,14 +150,14 @@
     };
     updateToggle();
     toggle.addEventListener('click', function () { paused = !paused; updateToggle(); });
-    if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', function (e) { paused = e.matches; updateToggle(); });
+    reduceMotion.addEventListener?.('change', function (e) { paused = e.matches; updateToggle(); });
     brandStrip.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hovered = true; });
     brandStrip.addEventListener('pointerleave', function () { hovered = false; });
     brandStrip.addEventListener('focusin', function () { focused = true; });
     brandStrip.addEventListener('focusout', function (e) { focused = brandStrip.contains(e.relatedTarget); });
     const hold = function () { holdUntil = performance.now() + 1800; };
     CourseList.forEach(['touchstart', 'touchmove', 'touchend', 'wheel'], function (event) { return (brandStrip.addEventListener(event, hold, { passive: true })); });
-    function showBrandStrip(list) {
+    api('/api/brands').then(function (list) {
       var names = CourseList.filter(list, function (x) { return (x && x !== '音樂教室'); });
       if (!names.length) { marks.hidden = true; return; }
       var makeGroup = function (duplicate) {
@@ -204,8 +204,7 @@
         requestAnimationFrame(frame);
       };
       requestAnimationFrame(frame);
-    }
-    try { showBrandStrip(api('/api/brands')); } catch (e) { marks.hidden = true; }
+    }).catch(function () { marks.hidden = true; });
   }
   /* =========================================================
      2. 首頁新手選琴小幫手（精準帶入 min / max 與即時推薦）
@@ -219,8 +218,8 @@
   };
   const resultBox = document.getElementById('quiz-result');
 
-  // 取得商品清單，使用條件與迴圈篩選。
-  function updateQuizResult() {
+  // [進階] async/await 取得商品清單；其餘篩選使用條件與迴圈。
+  async function updateQuizResult() {
     if (!resultBox || !quizState.type || !quizState.budget) return;
 
     var query = new URLSearchParams();
@@ -235,51 +234,35 @@
     var matched = [];
     if (typeof api === 'function') {
       try {
-        matched = api(("/api/products?" + String(query.toString()) + ""));
+        matched = await api(("/api/products?" + String(query.toString()) + ""));
       } catch (_) {}
     }
 
     var fallbackNote = '';
     if (!matched.length && typeof api === 'function') {
       try {
-        matched = api(("/api/products?category=" + String(encodeURIComponent(quizState.type)) + ""));
+        matched = await api(("/api/products?category=" + String(encodeURIComponent(quizState.type)) + ""));
         fallbackNote = '（此預算區間目前無完全符合型號，以下為同系列精選推薦）';
       } catch (_) {}
     }
 
     if(!quizState.budget)return;
-    var cardsHtml = CourseList.map(matched.slice(0, 3), function (p) { return (("\n" +
-    "      <a class=\"quiz-rec-item\" href=\"product.html?id=" +
-    String(p.id) +
-    "\">\n" +
-    "        <small>" +
-    String(typeof esc === 'function' ? esc(p.brand) : p.brand) +
-    "</small>\n" +
-    "        <strong>" +
-    String(typeof esc === 'function' ? esc(p.name) : p.name) +
-    "</strong>\n" +
-    "        <span>NT$ " +
-    String(Number(p.price).toLocaleString()) +
-    "</span>\n" +
-    "      </a>\n" +
-    "    ")); }).join('');
+    var cardsHtml = CourseList.map(matched.slice(0, 3), function (p) { return (`
+      <a class="quiz-rec-item" href="product.html?id=${p.id}">
+        <small>${typeof esc === 'function' ? esc(p.brand) : p.brand}</small>
+        <strong>${typeof esc === 'function' ? esc(p.name) : p.name}</strong>
+        <span>NT$ ${Number(p.price).toLocaleString()}</span>
+      </a>
+    `); }).join('');
 
     var budgetText = quizState.budget === 'low' ? 'NT$ 10,000 以下' : '超過 NT$ 10,000';
-    resultBox.innerHTML = ("\n" +
-    "      <div style=\"font-size:13px;color:var(--brown-dark)\">\n" +
-    "        符合條件的推薦清單（" +
-    String(budgetText) +
-    "）<span style=\"color:var(--muted)\">" +
-    String(fallbackNote) +
-    "</span>\n" +
-    "      </div>\n" +
-    "      " +
-    String(cardsHtml ? ("<div class=\"quiz-rec-list\">" + String(cardsHtml) + "</div>") : '') +
-    "\n" +
-    "      <a class=\"resona-editorial-link\" href=\"" +
-    String(href) +
-    "\">查看全部符合條件商品 ↗</a>\n" +
-    "    ");
+    resultBox.innerHTML = `
+      <div style="font-size:13px;color:var(--brown-dark)">
+        符合條件的推薦清單（${budgetText}）<span style="color:var(--muted)">${fallbackNote}</span>
+      </div>
+      ${cardsHtml ? ("<div class=\"quiz-rec-list\">" + String(cardsHtml) + "</div>") : ''}
+      <a class="resona-editorial-link" href="${href}">查看全部符合條件商品 ↗</a>
+    `;
     resultBox.classList.add('show');
   }
 
@@ -325,25 +308,25 @@
 
     const dock = document.createElement('div');
     dock.className = 'compare-dock';
-    dock.innerHTML = ("\n" +
-    "      <span style=\"font-size:13px;color:var(--brown-dark);letter-spacing:.04em\">規格比較清單（最多 3 項）：</span>\n" +
-    "      <div class=\"compare-dock-items\" id=\"compare-dock-items\"></div>\n" +
-    "      <button type=\"button\" class=\"btn btn-primary btn-sm\" id=\"open-compare-modal\">開始並排比較</button>\n" +
-    "      <button type=\"button\" class=\"btn btn-outline btn-sm\" id=\"clear-compare\">清空</button>\n" +
-    "    ");
+    dock.innerHTML = `
+      <span style="font-size:13px;color:var(--brown-dark);letter-spacing:.04em">規格比較清單（最多 3 項）：</span>
+      <div class="compare-dock-items" id="compare-dock-items"></div>
+      <button type="button" class="btn btn-primary btn-sm" id="open-compare-modal">開始並排比較</button>
+      <button type="button" class="btn btn-outline btn-sm" id="clear-compare">清空</button>
+    `;
     document.body.appendChild(dock);
 
     const backdrop = document.createElement('div');
     backdrop.className = 'compare-modal-backdrop';
-    backdrop.innerHTML = ("\n" +
-    "      <div class=\"compare-modal\" role=\"dialog\" aria-modal=\"true\">\n" +
-    "        <div class=\"compare-modal-head\">\n" +
-    "          <h3>Gear Comparison 器材規格並排比較</h3>\n" +
-    "          <button type=\"button\" class=\"btn btn-outline btn-sm\" id=\"close-compare-modal\">關閉 ✕</button>\n" +
-    "        </div>\n" +
-    "        <div id=\"compare-table-wrap\"></div>\n" +
-    "      </div>\n" +
-    "    ");
+    backdrop.innerHTML = `
+      <div class="compare-modal" role="dialog" aria-modal="true">
+        <div class="compare-modal-head">
+          <h3>Gear Comparison 器材規格並排比較</h3>
+          <button type="button" class="btn btn-outline btn-sm" id="close-compare-modal">關閉 ✕</button>
+        </div>
+        <div id="compare-table-wrap"></div>
+      </div>
+    `;
     document.body.appendChild(backdrop);
 
     function injectCompareButtons() {
@@ -362,32 +345,28 @@
     }
 
     // [進階] 即時取得商品內容，更新規格並排比較。
-    function refreshCompareDock() {
+    async function refreshCompareDock() {
       var itemsWrap = document.getElementById('compare-dock-items');
       if (!compareIds.size) {
         dock.classList.remove('show');
         return;
       }
       dock.classList.add('show');
-      var all = api('/api/products');
+      var all = await api('/api/products');
       var selected = CourseList.filter(all, function (p) { return (compareIds.has(p.id)); });
-      itemsWrap.innerHTML = CourseList.map(selected, function (p) { return (("\n" +
-    "        <span class=\"compare-chip\">\n" +
-    "          " +
-    String(esc(p.name)) +
-    "\n" +
-    "          <button type=\"button\" data-remove-compare=\"" +
-    String(p.id) +
-    "\" aria-label=\"移除\">×</button>\n" +
-    "        </span>\n" +
-    "      ")); }).join('');
+      itemsWrap.innerHTML = CourseList.map(selected, function (p) { return (`
+        <span class="compare-chip">
+          ${esc(p.name)}
+          <button type="button" data-remove-compare="${p.id}" aria-label="移除">×</button>
+        </span>
+      `); }).join('');
     }
 
     const observer = new MutationObserver(injectCompareButtons);
     observer.observe(productGrid, { childList: true });
     injectCompareButtons();
 
-    document.addEventListener('click', function (e) {
+    document.addEventListener('click', async function (e) {
       var toggle = e.target.closest('.compare-toggle-btn');
       if (toggle) {
         e.preventDefault();
@@ -431,12 +410,12 @@
       refreshCompareDock();
     };
 
-    document.getElementById('open-compare-modal').onclick = function () {
+    document.getElementById('open-compare-modal').onclick = async function () {
       if (compareIds.size < 2) {
         if (typeof toast === 'function') toast('請至少選擇 2 項器材進行比較');
         return;
       }
-      var all = api('/api/products');
+      var all = await api('/api/products');
       var items = CourseList.filter(all, function (p) { return (compareIds.has(p.id)); });
       var specKeys = [...new Set(CourseList.flatMap(items, function (p) { return (Object.keys(p.specs || {})); }))];
 
@@ -461,7 +440,7 @@
   if (location.pathname.includes('product.html') && typeof qs === 'function') {
     const pid = Number(qs('id'));
     if (pid && typeof api === 'function') {
-      function showProductExtras(p) {
+      api('/api/products/' + pid).then(async function (p) {
         var actionsEl = document.querySelector('.product-main .actions');
         if (actionsEl && ['electric', 'acoustic', 'amps', 'keyboard'].includes(p.category)) {
           const box = document.createElement('div');
@@ -470,19 +449,17 @@
             ? ("<button type=\"button\" class=\"tone-btn\" data-pdp-mode=\"acoustic\">Acoustic 木吉他原聲試聽</button>")
             : p.category === 'keyboard'
             ? ("<button type=\"button\" class=\"tone-btn\" data-pdp-mode=\"piano\">Grand Piano 鋼琴音色試聽</button>")
-            : ("<button type=\"button\" class=\"tone-btn\" data-pdp-mode=\"clean\">Clean 清音試聽</button>\n" +
-                "               <button type=\"button\" class=\"tone-btn\" data-pdp-mode=\"overdrive\">Overdrive 破音試聽</button>");
+            : `<button type="button" class="tone-btn" data-pdp-mode="clean">Clean 清音試聽</button>
+               <button type="button" class="tone-btn" data-pdp-mode="overdrive">Overdrive 破音試聽</button>`;
 
-          box.innerHTML = ("\n" +
-    "            <div class=\"pdp-tone-title\"><span>TONE PREVIEW 線上音色試聽</span><span>Web Audio 實時合成</span></div>\n" +
-    "            <div class=\"tone-controls\">" +
-    String(btns) +
-    "</div>\n" +
-    "            <div class=\"tone-wave-bar\" id=\"pdp-wave\">\n" +
-    "              <span class=\"tone-bars\"><i></i><i></i><i></i><i></i></span>\n" +
-    "              <span id=\"pdp-tone-status\">點擊按鈕試聽此系列音色特性</span>\n" +
-    "            </div>\n" +
-    "          ");
+          box.innerHTML = `
+            <div class="pdp-tone-title"><span>TONE PREVIEW 線上音色試聽</span><span>Web Audio 實時合成</span></div>
+            <div class="tone-controls">${btns}</div>
+            <div class="tone-wave-bar" id="pdp-wave">
+              <span class="tone-bars"><i></i><i></i><i></i><i></i></span>
+              <span id="pdp-tone-status">點擊按鈕試聽此系列音色特性</span>
+            </div>
+          `;
           actionsEl.insertAdjacentElement('afterend', box);
 
           CourseList.forEach(box.querySelectorAll('[data-pdp-mode]'), function (b) {
@@ -496,41 +473,29 @@
 
         var panelEl = document.getElementById('panel');
         if (panelEl) {
-          const accessories = CourseList.filter(api('/api/products?category=accessory'), function (x) { return (x.id !== p.id && x.stock > 0); }).slice(0, 3);
+          const accessories = CourseList.filter(await api('/api/products?category=accessory'), function (x) { return (x.id !== p.id && x.stock > 0); }).slice(0, 3);
           if (accessories.length) {
             const rig = document.createElement('section');
             rig.className = 'pdp-rig-section';
-            rig.innerHTML = ("\n" +
-    "              <div class=\"section-title editorial-title\" style=\"margin-bottom:12px;padding-bottom:12px\">\n" +
-    "                <h3 style=\"font-size:22px\">Complete Your Rig <span>推薦周邊搭配加購</span></h3>\n" +
-    "              </div>\n" +
-    "              <div class=\"pdp-rig-grid\">\n" +
-    "                " +
-    String(CourseList.map(accessories, function (acc) { return (("\n" +
-    "                  <div class=\"pdp-rig-card\">\n" +
-    "                    <div>\n" +
-    "                      <small style=\"color:var(--brown);letter-spacing:.08em;text-transform:uppercase\">" +
-    String(esc(acc.brand)) +
-    "</small>\n" +
-    "                      <div style=\"margin-top:4px\"><a href=\"product.html?id=" +
-    String(acc.id) +
-    "\"><strong>" +
-    String(esc(acc.name)) +
-    "</strong></a></div>\n" +
-    "                    </div>\n" +
-    "                    <div class=\"pdp-rig-foot\">\n" +
-    "                      <span style=\"font-size:14px;color:var(--brown-dark)\">NT$ " +
-    String(acc.price.toLocaleString()) +
-    "</span>\n" +
-    "                      <button type=\"button\" class=\"btn btn-outline btn-sm\" data-quick-add=\"" +
-    String(acc.id) +
-    "\">＋ 加購</button>\n" +
-    "                    </div>\n" +
-    "                  </div>\n" +
-    "                ")); }).join('')) +
-    "\n" +
-    "              </div>\n" +
-    "            ");
+            rig.innerHTML = `
+              <div class="section-title editorial-title" style="margin-bottom:12px;padding-bottom:12px">
+                <h3 style="font-size:22px">Complete Your Rig <span>推薦周邊搭配加購</span></h3>
+              </div>
+              <div class="pdp-rig-grid">
+                ${CourseList.map(accessories, function (acc) { return (`
+                  <div class="pdp-rig-card">
+                    <div>
+                      <small style="color:var(--brown);letter-spacing:.08em;text-transform:uppercase">${esc(acc.brand)}</small>
+                      <div style="margin-top:4px"><a href="product.html?id=${acc.id}"><strong>${esc(acc.name)}</strong></a></div>
+                    </div>
+                    <div class="pdp-rig-foot">
+                      <span style="font-size:14px;color:var(--brown-dark)">NT$ ${acc.price.toLocaleString()}</span>
+                      <button type="button" class="btn btn-outline btn-sm" data-quick-add="${acc.id}">＋ 加購</button>
+                    </div>
+                  </div>
+                `); }).join('')}
+              </div>
+            `;
             panelEl.insertAdjacentElement('afterend', rig);
 
             CourseList.forEach(rig.querySelectorAll('[data-quick-add]'), function (btn) {
@@ -544,8 +509,7 @@
             });
           }
         }
-      }
-      try { showProductExtras(api('/api/products/' + pid)); } catch (e) {}
+      }).catch(function () {});
     }
   }
 })();

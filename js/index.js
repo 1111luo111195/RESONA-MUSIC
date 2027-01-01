@@ -1,51 +1,25 @@
-/* V26 前台基礎課程版
- * 首頁：輪播、分類、最新消息、商品卡片。進階：matchMedia、觸控事件與 SVG。
- * 課內重點：Ch01–06 的 var、function、if/else、for、陣列、物件、DOM。
- * CourseList 是專題自己的迴圈工具，保留於需要回呼的區段。
- */
+/* 課程版 V24｜首頁：輪播圖、分類、熱門商品與最新消息。
+進階保留：async/await、樣板字串、多行 HTML、跨檔案的模擬 API。
+課內：Ch01–06 的傳統 function、var、if/else、陣列、迴圈、DOM。
+CourseList 是本專題自訂的 for 迴圈工具（見 course-helpers.js）；let/const 用於保留區塊作用域。
+標註進階的語法為維持原功能而保留，不需假稱為課堂教過。 */
 /* RESONA 首頁 */
 $('#search').innerHTML = searchBarHTML();
 $('#search .search-bar').insertAdjacentHTML('beforeend','<button type="submit" class="search-btn">搜尋</button>');
-function initCarousel() {
-  var news = api('/api/news?banner=1');
-  var list = [{cover:true}];
-  for (var i = 0; i < news.length; i++) {
-    list.push(news[i]);
-  }
+async function initCarousel() {
+  var news = await api('/api/news?banner=1');
+  var list = [{cover:true}, ...news];
   var track = $('#track'), dots = $('#dots');
-  var slideHTML = '';
-  var slideHTMLRows = list;
-  for (var slideHTMLIndex = 0; slideHTMLIndex < slideHTMLRows.length; slideHTMLIndex++) {
-    var n = slideHTMLRows[slideHTMLIndex];
-    slideHTML += n.cover ? ("\n" +
-    "    <a class=\"slide brand-cover\" href=\"products.html\">\n" +
-    "      <div class=\"slide-visual\"><img src=\"images/hero-guitar.png\" alt=\"木吉他琴弦與木紋特寫\" fetchpriority=\"high\"></div>\n" +
-    "      <div class=\"slide-copy\"><h2>Find your <em>resonance.</em></h2><p>找到與你共鳴的聲音。</p><span class=\"slide-link\">探索樂器系列 <span aria-hidden=\"true\">↗</span></span></div>\n" +
-    "    </a>") : ("\n" +
-              "    <a class=\"slide news-slide\" href=\"news.html?id=" +
-              String(n.id) +
-              "\">\n" +
-              "      <div class=\"slide-visual\"><img src=\"images/" +
-              String([1,2,3].includes(+n.id) ? "campaign-"+Number(n.id)+".jpg" : "hero-guitar.png") +
-              "\" alt=\"\" loading=\"lazy\"></div>\n" +
-              "      <div class=\"slide-copy\"><span class=\"slide-tag\">" +
-              String(esc(n.tag)) +
-              "</span><h2>" +
-              String(esc(n.title)) +
-              "</h2><p>" +
-              String(esc(n.content)) +
-              "</p><span class=\"slide-link\">了解更多 <span aria-hidden=\"true\">↗</span></span></div>\n" +
-              "    </a>");
-  }
-  track.innerHTML = slideHTML;
-  var dotHTML = '';
-  var dotHTMLRows = list;
-  for (var dotHTMLIndex = 0; dotHTMLIndex < dotHTMLRows.length; dotHTMLIndex++) {
-    var _ = dotHTMLRows[dotHTMLIndex];
-    var i = dotHTMLIndex;
-    dotHTML += "<button data-i=\"" + String(i) + "\" aria-label=\"第 " + String(i + 1) + " 則\"></button>";
-  }
-  dots.innerHTML = dotHTML;
+  track.innerHTML = CourseList.map(list, function (n) { return (n.cover ? `
+    <a class="slide brand-cover" href="products.html">
+      <div class="slide-visual"><img src="images/hero-guitar.png" alt="木吉他琴弦與木紋特寫" fetchpriority="high"></div>
+      <div class="slide-copy"><h2>Find your <em>resonance.</em></h2><p>找到與你共鳴的聲音。</p><span class="slide-link">探索樂器系列 <span aria-hidden="true">↗</span></span></div>
+    </a>` : `
+    <a class="slide news-slide" href="news.html?id=${n.id}">
+      <div class="slide-visual"><img src="images/${[1,2,3].includes(+n.id) ? "campaign-"+Number(n.id)+".jpg" : "hero-guitar.png"}" alt="" loading="lazy"></div>
+      <div class="slide-copy"><span class="slide-tag">${esc(n.tag)}</span><h2>${esc(n.title)}</h2><p>${esc(n.content)}</p><span class="slide-link">了解更多 <span aria-hidden="true">↗</span></span></div>
+    </a>`); }).join('');
+  dots.innerHTML = CourseList.map(list, function (_, i) { return (("<button data-i=\"" + String(i) + "\" aria-label=\"第 " + String(i + 1) + " 則\"></button>")); }).join('');
   $('#prev').hidden = $('#next').hidden = list.length < 2;
   var index = 0, timer;
   var go = function (i) {
@@ -74,10 +48,8 @@ function initCarousel() {
   go(0); auto();
 }
 
-function init() {
-  var cats = api('/api/categories');
-  var news = api('/api/news');
-  var hot = api('/api/products?hot=1');
+async function init() {
+  const [cats, news, hot] = await Promise.all([api('/api/categories'),api('/api/news'),api('/api/products?hot=1')]);
   // Original monochrome instrument pictograms, distinct from the editorial photos.
   var categoryMarks = {
     acoustic: '<path d="M43 11h14l2 11-5 7v25c6 2 8 7 7 12-1 4 1 7 5 10 8 6 8 18 1 24-9 7-25 7-34 0-7-6-7-18 1-24 4-3 6-6 5-10-1-5 1-10 7-12V29l-5-7z" fill-rule="evenodd"/><path d="M48 26h4v37h-4z" fill="var(--mark-cutout)"/><circle cx="50" cy="73" r="8" fill="var(--mark-cutout)"/><rect x="39" y="87" width="22" height="4" rx="2" fill="var(--mark-cutout)"/><path d="M39 16h5m-5 7h5m12-7h5m-5 7h5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
@@ -91,24 +63,10 @@ function init() {
     course: '<path d="M9 30c14-6 28-4 39 4v53c-12-8-26-9-39-3zM91 30c-14-6-28-4-39 4v53c12-8 26-9 39-3z"/><path d="M18 88c12-3 22-1 32 4 10-5 20-7 32-4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M17 43c9-2 17-1 23 3m-23 8c9-2 17-1 23 3m-23 8c9-2 17-1 23 3" fill="none" stroke="var(--mark-cutout)" stroke-width="2.4" stroke-linecap="round"/><path d="M69 66V43l13-3v20" fill="none" stroke="var(--mark-cutout)" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="64" cy="67" rx="6" ry="4" fill="var(--mark-cutout)"/><ellipse cx="77" cy="61" rx="6" ry="4" fill="var(--mark-cutout)"/>'
   };
   var categoryLabels = {acoustic:'Acoustic Guitars',electric:'Electric Guitars',keyboard:'Keyboards',drum:'Drums',strings:'Strings',amps:'Amps & Effects',studio:'Studio & Audio',accessory:'Accessories',course:'Lessons'};
-  var categoryHTML = '';
-  var categoryHTMLRows = cats;
-  for (var categoryHTMLIndex = 0; categoryHTMLIndex < categoryHTMLRows.length; categoryHTMLIndex++) {
-    var c = categoryHTMLRows[categoryHTMLIndex];
-    categoryHTML += "<a class=\"category-mark-link\" href=\"products.html?category=" +
-    String(encodeURIComponent(c.id)) +
-    "\">\n" +
-    "    <svg class=\"category-mark\" viewBox=\"0 0 100 110\" fill=\"currentColor\" aria-hidden=\"true\" focusable=\"false\">" +
-    String(categoryMarks[c.id] || categoryMarks.course) +
-    "</svg>\n" +
-    "    <strong>" +
-    String(esc(c.name)) +
-    "</strong><small>" +
-    String(esc(categoryLabels[c.id] || '')) +
-    "</small>\n" +
-    "  </a>";
-  }
-  $('#categories').innerHTML = categoryHTML;
+  $('#categories').innerHTML = CourseList.map(cats, function (c) { return (`<a class="category-mark-link" href="products.html?category=${encodeURIComponent(c.id)}">
+    <svg class="category-mark" viewBox="0 0 100 110" fill="currentColor" aria-hidden="true" focusable="false">${categoryMarks[c.id] || categoryMarks.course}</svg>
+    <strong>${esc(c.name)}</strong><small>${esc(categoryLabels[c.id] || '')}</small>
+  </a>`); }).join('');
   var photoForNews = function (n) {
     var t = n.title + ' ' + n.tag;
     if (/門市|營業|店休|聖誕/.test(t)) return 'store';
@@ -120,35 +78,15 @@ function init() {
   };
   var newsVisual = function (n) { return (("<div class=\"journal-image\"><div class=\"editorial-photo photo-" + String(photoForNews(n)) + "\" aria-hidden=\"true\"></div></div>")); };
   var recentNews = news.slice(0,5);
-  var newsHTML = '';
-  var newsHTMLRows = recentNews;
-  for (var newsHTMLIndex = 0; newsHTMLIndex < newsHTMLRows.length; newsHTMLIndex++) {
-    var n = newsHTMLRows[newsHTMLIndex];
-    newsHTML += "\n" +
-    "    <a class=\"journal-card\" href=\"news.html?id=" +
-    String(encodeURIComponent(n.id)) +
-    "\">\n" +
-    "      " +
-    String(newsVisual(n)) +
-    "\n" +
-    "      <div class=\"journal-card-copy\">\n" +
-    "        <div class=\"journal-meta\"><span>" +
-    String(esc(n.tag)) +
-    "</span><time datetime=\"" +
-    String(esc(n.date)) +
-    "\">" +
-    String(esc(n.date)) +
-    "</time></div>\n" +
-    "        <h4>" +
-    String(esc(n.title)) +
-    "</h4><p>" +
-    String(esc(n.content)) +
-    "</p>\n" +
-    "      </div>\n" +
-    "    </a>";
-  }
-  $('#news').innerHTML = recentNews.length ? newsHTML : '<p class="empty">目前沒有最新消息</p>';
-  $('#hot').innerHTML = renderProductCards(hot.slice(0, 8));
+  $('#news').innerHTML = recentNews.length ? CourseList.map(recentNews, function (n) { return (`
+    <a class="journal-card" href="news.html?id=${encodeURIComponent(n.id)}">
+      ${newsVisual(n)}
+      <div class="journal-card-copy">
+        <div class="journal-meta"><span>${esc(n.tag)}</span><time datetime="${esc(n.date)}">${esc(n.date)}</time></div>
+        <h4>${esc(n.title)}</h4><p>${esc(n.content)}</p>
+      </div>
+    </a>`); }).join('') : '<p class="empty">目前沒有最新消息</p>';
+  $('#hot').innerHTML = CourseList.map(hot.slice(0,8), function (p) { return (productCard(p)); }).join('');
 }
-try { initCarousel(); } catch (e) { $('#track').textContent = e.message; }
-try { init(); } catch (e) { toast(e.message); }
+initCarousel().catch(function (e) {$('#track').textContent=e.message;});
+init().catch(function (e) { return (toast(e.message)); });
