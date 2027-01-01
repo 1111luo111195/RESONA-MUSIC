@@ -1,3 +1,5 @@
+/* 課程版 V24｜CSS Ch08–14：音色區、品牌介紹、品牌跑馬燈，以 Flex 與 Grid 排版。跑馬燈移動另由 JS 控制。進階保留：clamp、aspect-ratio、scroll-snap、overscroll-behavior 及焦點樣式。
+為保持 V23 的實際版面與顏色，原 CSS 規則與數值不變。 */
 .hero-band .news-slide .slide-copy{width:48%;padding-right:0}
 .hero-band .news-slide h2{font-size:clamp(26px,3vw,49px);line-height:1.32;letter-spacing:.01em;text-wrap:balance}
 .hero-band .news-slide p{font-size:clamp(14px,1.2vw,18px);line-height:1.8}
@@ -45,3 +47,12 @@
 #brands a:hover{text-decoration:underline}
 @media(max-width:900px){.home-page .interactive-grid,.shop{grid-template-columns:1fr}.shop img{min-height:0;aspect-ratio:1.8}.choices .art{height:132px}}
 @media(max-width:680px){.hero-band .news-slide .slide-copy{width:100%;padding:0 36px 48px;justify-content:flex-end}.hero-band .news-slide .slide-visual img{object-position:73% center}.hero-band .news-slide:after{background:linear-gradient(transparent 10%,#100e0bd9 68%)}.hero-band .news-slide h2{font-size:25px;margin-bottom:10px}.hero-band .news-slide .slide-link{margin-top:14px}.deck .tone-btn{font-size:11px}.home-page .interactive-band .editorial-panel h4{font-size:19px}.home-page .interactive-band .editorial-panel{padding:18px}.choices{gap:5px}.choices .quiz-btn{font-size:12px}.choices .art{height:90px}#brands a{min-width:125px}.marks{gap:2px}}
+
+/* Seamless, horizontally scrolling brand marquee. */
+.marks[hidden], .marks button[hidden], #brands .brand-loop-group[hidden] { display:none !important; }
+.marks #brands { min-width:0; flex:1; overflow-x:auto; overflow-y:hidden; scroll-snap-type:none; scroll-behavior:auto; overscroll-behavior-x:contain; gap:0; }
+#brands .brand-loop-group { display:flex; align-items:center; flex:0 0 auto; gap:0; }
+.marks button { flex-shrink:0; }
+.marks .brand-toggle { font-size:12px; line-height:1.4; padding:9px 6px; color:#544e46; }
+.marks button:focus-visible, #brands a:focus-visible { outline:2px solid #8d7157; outline-offset:-2px; }
+@media(max-width:680px){ .marks .brand-toggle{font-size:12px;padding:8px 5px;} }

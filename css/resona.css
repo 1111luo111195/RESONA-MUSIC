@@ -1,3 +1,5 @@
+/* 課程版 V24｜CSS Ch08–14：首頁、商品列表、商品詳細的版型與背景。進階保留：clamp、minmax、aspect-ratio、object-fit、覆蓋原樣式的複合選擇器。
+為保持 V23 的實際版面與顏色，原 CSS 規則與數值不變。 */
 /* RESONA MUSIC — shared original editorial storefront theme */
 :root{--brown-dark:#382c24;--brown:#80654f;--brown-light:#b29b84;--beige:#faf8f4;--beige-dark:#e8e1d7;--white:#fff;--text:#302c28;--muted:#766e65;--accent:#98795d;--radius:3px;--shadow:0 2px 8px #382c2410}
 body{background:#fff}

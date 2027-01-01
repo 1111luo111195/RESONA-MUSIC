@@ -1,3 +1,5 @@
+/* 課程版 V24｜CSS Ch08–14：關於我們 B 版，Grid 雙欄、背景色、圖片、細線，手機改單欄。進階保留：clamp、minmax、aspect-ratio、object-fit、scroll-margin-top。
+為保持 V23 的實際版面與顏色，原 CSS 規則與數值不變。 */
 /* About page — editorial layout B. Scoped to this page only. */
 body.about-page { background: #f6f2eb; }
 .about-shell {
