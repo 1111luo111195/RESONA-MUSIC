@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
+<!-- 課內 HTML Ch03–07：文件結構、文字、超連結、表格、表單、圖片；共用外部 CSS 與 JavaScript。 -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,41 +17,69 @@
     <div class="breadcrumb"><a href="index.html">🏠 首頁</a> › <a href="news.html">最新消息</a></div>
     <div id="content"></div>
   </main>
+  <!-- 課內：外部 JavaScript；先載入 for 迴圈工具，再載入資料與共用功能。 -->
+  <script src="js/course-helpers.js"></script>
   <script src="js/data.js"></script>
   <script src="js/backend.js"></script>
-  <script src="js/common.js"></script>
+  <script src="js/common-course.js"></script>
   <script>
+    /* 課內：DOM 與函式；進階：網址參數與模擬後端。 */
+
     /* 最新消息列表 / 單篇內容 */
-    (async () => {
-      const id = qs('id');
+    (function () {
+      var id = qs('id');
       if (id) {
         try {
-          const n = await api('/api/news/' + id);
+          var n = api('/api/news/' + id);
           document.title = n.title + '｜RESONA MUSIC';
-          $('#content').innerHTML = `<article class="card">
-            <span class="status">${esc(n.tag)}</span>
-            <h2 style="margin:10px 0 4px">${esc(n.title)}</h2>
-            <time style="color:var(--muted);font-size:14px">${n.date}</time>
-            <p style="margin-top:16px;white-space:pre-line">${esc(n.content)}</p>
-          </article><a class="btn btn-outline" href="news.html">‹ 回消息列表</a>`;
+          $('#content').innerHTML = ("<article class=\"card\">\n" +
+    "            <span class=\"status\">" +
+    String(esc(n.tag)) +
+    "</span>\n" +
+    "            <h2 style=\"margin:10px 0 4px\">" +
+    String(esc(n.title)) +
+    "</h2>\n" +
+    "            <time style=\"color:var(--muted);font-size:14px\">" +
+    String(n.date) +
+    "</time>\n" +
+    "            <p style=\"margin-top:16px;white-space:pre-line\">" +
+    String(esc(n.content)) +
+    "</p>\n" +
+    "          </article><a class=\"btn btn-outline\" href=\"news.html\">‹ 回消息列表</a>");
         } catch (e) { $('#content').innerHTML = '<div class="empty">找不到這則消息</div>'; }
         return;
       }
-      const type = qs('type') || '';
-      const list = await api('/api/news' + (type ? '?type=' + type : ''));
-      $('#content').innerHTML = `
-        <div class="chips">
-          <a href="news.html" class="${!type ? 'active' : ''}">全部</a>
-          <a href="news.html?type=news" class="${type === 'news' ? 'active' : ''}">最新消息</a>
-          <a href="news.html?type=event" class="${type === 'event' ? 'active' : ''}">活動公告</a>
-        </div>` + list.map(n => `
-        <a class="card" style="display:block" href="news.html?id=${n.id}">
-          <span class="status">${esc(n.tag)}</span> <time style="color:var(--muted);font-size:13px">${n.date}</time>
-          <h3 style="margin:6px 0 2px">${esc(n.title)}</h3>
-          <p style="color:var(--muted);font-size:14px">${esc(n.content)}</p>
-        </a>`).join('');
+      var type = qs('type') || '';
+      var list = api('/api/news' + (type ? '?type=' + type : ''));
+      $('#content').innerHTML = ("\n" +
+    "        <div class=\"chips\">\n" +
+    "          <a href=\"news.html\" class=\"" +
+    String(!type ? 'active' : '') +
+    "\">全部</a>\n" +
+    "          <a href=\"news.html?type=news\" class=\"" +
+    String(type === 'news' ? 'active' : '') +
+    "\">最新消息</a>\n" +
+    "          <a href=\"news.html?type=event\" class=\"" +
+    String(type === 'event' ? 'active' : '') +
+    "\">活動公告</a>\n" +
+    "        </div>") + CourseList.map(list, function (n) { return (("\n" +
+    "        <a class=\"card\" style=\"display:block\" href=\"news.html?id=" +
+    String(n.id) +
+    "\">\n" +
+    "          <span class=\"status\">" +
+    String(esc(n.tag)) +
+    "</span> <time style=\"color:var(--muted);font-size:13px\">" +
+    String(n.date) +
+    "</time>\n" +
+    "          <h3 style=\"margin:6px 0 2px\">" +
+    String(esc(n.title)) +
+    "</h3>\n" +
+    "          <p style=\"color:var(--muted);font-size:14px\">" +
+    String(esc(n.content)) +
+    "</p>\n" +
+    "        </a>")); }).join('');
     })();
   </script>
-<script src="js/resona-icons.js"></script>
+<script src="js/resona-icons-course.js"></script>
 </body>
 </html>

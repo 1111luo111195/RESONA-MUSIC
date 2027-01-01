@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
+<!-- 課內 HTML Ch03–07：文件結構、文字、超連結、表格、表單、圖片；共用外部 CSS 與 JavaScript。 -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -163,14 +164,16 @@
 <section class="story"><div class="home-section">
 <div class="shop"><img src="images/campaign-story.jpg" alt="木質展間裡的吉他牆" loading="lazy">
 <div><small>RESONA MUSIC</small><h2>從第一個和弦<br>到第一次上台</h2><p>在 RESONA，選琴從你喜歡的歌開始。試聽清音與破音，挑一把拿起來就想彈的琴，再找齊練團和上台需要的配備。</p><a href="about.html">認識我們 ↗</a></div></div>
-<nav class="marks" aria-label="依品牌選購"><button aria-label="上一組品牌">‹</button><div id="brands"></div><button aria-label="下一組品牌">›</button></nav></div></section>
+<nav class="marks" aria-label="依品牌選購"><button type="button" data-brand-step="-1" aria-label="上一組品牌">‹</button><div id="brands"></div><button type="button" data-brand-step="1" aria-label="下一組品牌">›</button><button type="button" class="brand-toggle" data-brand-toggle aria-label="暫停品牌跑馬燈">暫停</button></nav></div></section>
 </main>
 
+  <!-- 課內：外部 JavaScript；先載入 for 迴圈工具，再載入資料與共用功能。 -->
+  <script src="js/course-helpers.js"></script>
   <script src="js/data.js"></script>
   <script src="js/backend.js"></script>
-  <script src="js/common.js"></script>
+  <script src="js/common-course.js"></script>
   <script src="js/index.js"></script>
-<script src="js/resona-icons.js"></script>
+<script src="js/resona-icons-course.js"></script>
   <script src="js/home-enhancements.js"></script>
 </body>
 </html>
