@@ -136,76 +136,7 @@ CourseList 是本專題自訂的 for 迴圈工具（見 course-helpers.js）；l
       btn.insertAdjacentHTML('afterbegin',productArt(CourseList.find(SEED_DATA.products, function (p) { return (p.category===btn.dataset.value); })));
     });
   }
-  // Brand marquee — continuous, seamless, and independent of Tone Studio.
-  var brandStrip = document.querySelector('#brands');
-  if (brandStrip) {
-    const marks = brandStrip.closest('.marks');
-    const toggle = marks.querySelector('[data-brand-toggle]');
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let paused = reduceMotion.matches, hovered = false, focused = false;
-    let holdUntil = 0, offset = 0, last = 0, cycle = 0;
-    const updateToggle = function () {
-      toggle.textContent = paused ? '播放' : '暫停';
-      toggle.setAttribute('aria-label', paused ? '播放品牌跑馬燈' : '暫停品牌跑馬燈');
-    };
-    updateToggle();
-    toggle.addEventListener('click', function () { paused = !paused; updateToggle(); });
-    reduceMotion.addEventListener?.('change', function (e) { paused = e.matches; updateToggle(); });
-    brandStrip.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hovered = true; });
-    brandStrip.addEventListener('pointerleave', function () { hovered = false; });
-    brandStrip.addEventListener('focusin', function () { focused = true; });
-    brandStrip.addEventListener('focusout', function (e) { focused = brandStrip.contains(e.relatedTarget); });
-    const hold = function () { holdUntil = performance.now() + 1800; };
-    CourseList.forEach(['touchstart', 'touchmove', 'touchend', 'wheel'], function (event) { return (brandStrip.addEventListener(event, hold, { passive: true })); });
-    api('/api/brands').then(function (list) {
-      var names = CourseList.filter(list, function (x) { return (x && x !== '音樂教室'); });
-      if (!names.length) { marks.hidden = true; return; }
-      var makeGroup = function (duplicate) {
-        var group = document.createElement('div');
-        group.className = 'brand-loop-group';
-        if (duplicate) group.setAttribute('aria-hidden', 'true');
-        CourseList.forEach(names, function (name) {
-          var a = document.createElement('a');
-          a.href = 'products.html?brand=' + encodeURIComponent(name);
-          a.textContent = name;
-          if (duplicate) a.tabIndex = -1;
-          group.appendChild(a);
-        });
-        return group;
-      };
-      var first = makeGroup(false), second = makeGroup(true);
-      brandStrip.replaceChildren(first, second);
-      var measure = function () {
-        cycle = first.getBoundingClientRect().width;
-        second.hidden = cycle <= brandStrip.clientWidth;
-        toggle.hidden = second.hidden;
-        CourseList.forEach(marks.querySelectorAll('[data-brand-step]'), function (b) { return (b.hidden = second.hidden); });
-        if (second.hidden) { brandStrip.scrollLeft = 0; offset = 0; }
-        else if (cycle) offset = brandStrip.scrollLeft % cycle;
-      };
-      measure();
-      if (window.ResizeObserver) new ResizeObserver(measure).observe(brandStrip);
-      window.addEventListener('resize', measure);
-      var step = function (direction) {
-        if (cycle <= brandStrip.clientWidth) return;
-        hold();
-        offset = ((brandStrip.scrollLeft + direction * Math.min(brandStrip.clientWidth * .65, cycle)) % cycle + cycle) % cycle;
-        brandStrip.scrollLeft = offset;
-      };
-      CourseList.forEach(marks.querySelectorAll('[data-brand-step]'), function (b) { return (b.addEventListener('click', function () { return (step(Number(b.dataset.brandStep))); })); });
-      var frame = function (now) {
-        var delta = last ? Math.min(now - last, 50) : 0;
-        last = now;
-        if (cycle > brandStrip.clientWidth && !paused && !hovered && !focused && !document.hidden && now >= holdUntil) {
-          if (Math.abs(brandStrip.scrollLeft - offset) > 1.1) offset = brandStrip.scrollLeft;
-          offset = (offset + delta * .042) % cycle;
-          brandStrip.scrollLeft = offset;
-        }
-        requestAnimationFrame(frame);
-      };
-      requestAnimationFrame(frame);
-    }).catch(function () { marks.hidden = true; });
-  }
+  // 品牌跑馬燈已獨立至 js/brand-marquee.js。
   /* =========================================================
      2. 首頁新手選琴小幫手（精準帶入 min / max 與即時推薦）
      ========================================================= */
