@@ -23,67 +23,37 @@
   <script src="js/backend.js"></script>
   <script src="js/common-course.js"></script>
   <script>
-    /* 課內：DOM 與函式；進階：網址參數與模擬後端。 */
+    /* 課內：DOM 與函式；進階：async/await、網址參數和多行 HTML 樣板。 */
 
     /* 訂單完成 / 訂單明細 */
-    (function () {
+    (async function () {
       if (!Auth.requireLogin()) return;
       var done = qs('done');
       if (done) $('#steps').innerHTML = '<div class="steps"><div>確認購物車</div><div>填寫資料</div><div>確認訂單</div><div class="active">完成訂單</div></div>';
       try {
-        var o = api('/api/orders/' + qs('id'));
-        $('#content').innerHTML = ("\n" +
-    "          " +
-    String(done ? ("<div class=\"card\" style=\"text-align:center\"><div style=\"font-size:56px\">🎉</div><h2>訂購完成！</h2>\n" +
-                     "            <p>感謝您的購買，我們會盡快為您處理訂單。</p></div>") : '') +
-    "\n" +
-    "          <div class=\"card\">\n" +
-    "            <div class=\"section-title\" style=\"margin-top:0\"><h3>訂單 " +
-    String(o.orderNo) +
-    "</h3><span class=\"status s-" +
-    String(o.status) +
-    "\">" +
-    String(o.status) +
-    "</span></div>\n" +
-    "            <p style=\"color:var(--muted);font-size:14px;margin-bottom:10px\">訂購時間：" +
-    String(new Date(o.createdAt).toLocaleString('zh-TW')) +
-    "</p>\n" +
-    "            " +
-    String(CourseList.map(o.items, function (i) { return (("<div class=\"summary-row\"><a href=\"product.html?id=" + String(i.id) + "\">" + String(esc(i.name)) + " × " + String(i.qty) + "</a><span>" + String(money(i.subtotal)) + "</span></div>")); }).join('')) +
-    "\n" +
-    "            " +
-    String(o.discount ? ("<div class=\"summary-row\" style=\"color:var(--success)\"><span>優惠折抵（" + String(esc(o.couponCode)) + "）</span><span>− " + String(money(o.discount)) + "</span></div>") : '') +
-    "\n" +
-    "            <div class=\"summary-row\"><span>運費</span><span>" +
-    String(money(o.shippingFee)) +
-    "</span></div>\n" +
-    "            <div class=\"summary-row total\"><span>總計</span><span>" +
-    String(money(o.total)) +
-    "</span></div>\n" +
-    "          </div>\n" +
-    "          <div class=\"card\"><table class=\"spec-table\">\n" +
-    "            <tr><th>收件人</th><td>" +
-    String(esc(o.recipient.name)) +
-    "　" +
-    String(esc(o.recipient.phone)) +
-    "</td></tr>\n" +
-    "            <tr><th>地址</th><td>" +
-    String(esc(o.recipient.address)) +
-    "</td></tr>\n" +
-    "            <tr><th>配送方式</th><td>" +
-    String(o.shipping) +
-    "</td></tr>\n" +
-    "            <tr><th>付款方式</th><td>" +
-    String(o.payment) +
-    "</td></tr>\n" +
-    "            " +
-    String(o.note ? ("<tr><th>備註</th><td>" + String(esc(o.note)) + "</td></tr>") : '') +
-    "\n" +
-    "          </table></div>\n" +
-    "          <div style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px\">\n" +
-    "            <a class=\"btn btn-outline\" href=\"member.html?tab=orders\">查看所有訂單</a>\n" +
-    "            <a class=\"btn btn-primary\" href=\"index.html\">回首頁</a>\n" +
-    "          </div>");
+        const o = await api('/api/orders/' + qs('id'));
+        $('#content').innerHTML = `
+          ${done ? `<div class="card" style="text-align:center"><div style="font-size:56px">🎉</div><h2>訂購完成！</h2>
+            <p>感謝您的購買，我們會盡快為您處理訂單。</p></div>` : ''}
+          <div class="card">
+            <div class="section-title" style="margin-top:0"><h3>訂單 ${o.orderNo}</h3><span class="status s-${o.status}">${o.status}</span></div>
+            <p style="color:var(--muted);font-size:14px;margin-bottom:10px">訂購時間：${new Date(o.createdAt).toLocaleString('zh-TW')}</p>
+            ${CourseList.map(o.items, function (i) { return (("<div class=\"summary-row\"><a href=\"product.html?id=" + String(i.id) + "\">" + String(esc(i.name)) + " × " + String(i.qty) + "</a><span>" + String(money(i.subtotal)) + "</span></div>")); }).join('')}
+            ${o.discount ? ("<div class=\"summary-row\" style=\"color:var(--success)\"><span>優惠折抵（" + String(esc(o.couponCode)) + "）</span><span>− " + String(money(o.discount)) + "</span></div>") : ''}
+            <div class="summary-row"><span>運費</span><span>${money(o.shippingFee)}</span></div>
+            <div class="summary-row total"><span>總計</span><span>${money(o.total)}</span></div>
+          </div>
+          <div class="card"><table class="spec-table">
+            <tr><th>收件人</th><td>${esc(o.recipient.name)}　${esc(o.recipient.phone)}</td></tr>
+            <tr><th>地址</th><td>${esc(o.recipient.address)}</td></tr>
+            <tr><th>配送方式</th><td>${o.shipping}</td></tr>
+            <tr><th>付款方式</th><td>${o.payment}</td></tr>
+            ${o.note ? ("<tr><th>備註</th><td>" + String(esc(o.note)) + "</td></tr>") : ''}
+          </table></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <a class="btn btn-outline" href="member.html?tab=orders">查看所有訂單</a>
+            <a class="btn btn-primary" href="index.html">回首頁</a>
+          </div>`;
       } catch (e) {
         $('#content').innerHTML = '<div class="empty"><div class="big">📦</div>' + esc(e.message) + '</div>';
       }

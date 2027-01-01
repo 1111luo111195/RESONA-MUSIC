@@ -23,61 +23,37 @@
   <script src="js/backend.js"></script>
   <script src="js/common-course.js"></script>
   <script>
-    /* 課內：DOM 與函式；進階：網址參數與模擬後端。 */
+    /* 課內：DOM 與函式；進階：async/await、網址參數和多行 HTML 樣板。 */
 
     /* 最新消息列表 / 單篇內容 */
-    (function () {
+    (async function () {
       var id = qs('id');
       if (id) {
         try {
-          var n = api('/api/news/' + id);
+          const n = await api('/api/news/' + id);
           document.title = n.title + '｜RESONA MUSIC';
-          $('#content').innerHTML = ("<article class=\"card\">\n" +
-    "            <span class=\"status\">" +
-    String(esc(n.tag)) +
-    "</span>\n" +
-    "            <h2 style=\"margin:10px 0 4px\">" +
-    String(esc(n.title)) +
-    "</h2>\n" +
-    "            <time style=\"color:var(--muted);font-size:14px\">" +
-    String(n.date) +
-    "</time>\n" +
-    "            <p style=\"margin-top:16px;white-space:pre-line\">" +
-    String(esc(n.content)) +
-    "</p>\n" +
-    "          </article><a class=\"btn btn-outline\" href=\"news.html\">‹ 回消息列表</a>");
+          $('#content').innerHTML = `<article class="card">
+            <span class="status">${esc(n.tag)}</span>
+            <h2 style="margin:10px 0 4px">${esc(n.title)}</h2>
+            <time style="color:var(--muted);font-size:14px">${n.date}</time>
+            <p style="margin-top:16px;white-space:pre-line">${esc(n.content)}</p>
+          </article><a class="btn btn-outline" href="news.html">‹ 回消息列表</a>`;
         } catch (e) { $('#content').innerHTML = '<div class="empty">找不到這則消息</div>'; }
         return;
       }
       var type = qs('type') || '';
-      var list = api('/api/news' + (type ? '?type=' + type : ''));
-      $('#content').innerHTML = ("\n" +
-    "        <div class=\"chips\">\n" +
-    "          <a href=\"news.html\" class=\"" +
-    String(!type ? 'active' : '') +
-    "\">全部</a>\n" +
-    "          <a href=\"news.html?type=news\" class=\"" +
-    String(type === 'news' ? 'active' : '') +
-    "\">最新消息</a>\n" +
-    "          <a href=\"news.html?type=event\" class=\"" +
-    String(type === 'event' ? 'active' : '') +
-    "\">活動公告</a>\n" +
-    "        </div>") + CourseList.map(list, function (n) { return (("\n" +
-    "        <a class=\"card\" style=\"display:block\" href=\"news.html?id=" +
-    String(n.id) +
-    "\">\n" +
-    "          <span class=\"status\">" +
-    String(esc(n.tag)) +
-    "</span> <time style=\"color:var(--muted);font-size:13px\">" +
-    String(n.date) +
-    "</time>\n" +
-    "          <h3 style=\"margin:6px 0 2px\">" +
-    String(esc(n.title)) +
-    "</h3>\n" +
-    "          <p style=\"color:var(--muted);font-size:14px\">" +
-    String(esc(n.content)) +
-    "</p>\n" +
-    "        </a>")); }).join('');
+      var list = await api('/api/news' + (type ? '?type=' + type : ''));
+      $('#content').innerHTML = `
+        <div class="chips">
+          <a href="news.html" class="${!type ? 'active' : ''}">全部</a>
+          <a href="news.html?type=news" class="${type === 'news' ? 'active' : ''}">最新消息</a>
+          <a href="news.html?type=event" class="${type === 'event' ? 'active' : ''}">活動公告</a>
+        </div>` + CourseList.map(list, function (n) { return (`
+        <a class="card" style="display:block" href="news.html?id=${n.id}">
+          <span class="status">${esc(n.tag)}</span> <time style="color:var(--muted);font-size:13px">${n.date}</time>
+          <h3 style="margin:6px 0 2px">${esc(n.title)}</h3>
+          <p style="color:var(--muted);font-size:14px">${esc(n.content)}</p>
+        </a>`); }).join('');
     })();
   </script>
 <script src="js/resona-icons-course.js"></script>
