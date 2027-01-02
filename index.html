@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<!-- 課內 HTML Ch03–07：文件結構、文字、超連結、表格、表單、圖片；共用外部 CSS 與 JavaScript。 -->
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RESONA MUSIC 樂器線上商城</title>
-  <link rel="icon" href="favicon.svg">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/features.css">
-  <link rel="stylesheet" href="css/resona.css">
-<link rel="stylesheet" href="css/resona-icons.css">
-  <link rel="stylesheet" href="css/home-enhancements.css">
-<link rel="stylesheet" href="css/studio.css"><link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" href="assets/images/favicon.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/features.css">
+  <link rel="stylesheet" href="assets/css/resona.css">
+<link rel="stylesheet" href="assets/css/resona-icons.css">
+  <link rel="stylesheet" href="assets/css/home-enhancements.css">
+<link rel="stylesheet" href="assets/css/studio.css"><link rel="stylesheet" href="assets/css/responsive.css">
 </head>
 <body class="home-page">
   <main class="home-main">
@@ -24,22 +24,22 @@
       </div>
     </section>
     <section class="home-section home-news">
-      <div class="section-title editorial-title"><h3>Journal <span>最新消息</span></h3><a href="news.html">查看更多</a></div>
+      <div class="section-title editorial-title"><h3>Journal <span>最新消息</span></h3><a href="pages/news.html">查看更多</a></div>
       <div class="news-row" id="news"></div>
     </section>
     <section class="category-band"><div class="home-section">
-      <div class="section-title editorial-title"><h3>Find Your Instrument <span>樂器分類</span></h3><a href="products.html">全部商品</a></div>
+      <div class="section-title editorial-title"><h3>Find Your Instrument <span>樂器分類</span></h3><a href="pages/products.html">全部商品</a></div>
       <div class="category-grid" id="categories"></div>
     </div></section>
     <section class="home-section home-hot">
-      <div class="section-title editorial-title"><h3>Selected Instruments <span>熱門商品</span></h3><a href="products.html?sort=rating">查看全部 ↗</a></div>
+      <div class="section-title editorial-title"><h3>Selected Instruments <span>熱門商品</span></h3><a href="pages/products.html?sort=rating">查看全部 ↗</a></div>
       <div id="search"></div>
       <div class="product-grid" id="hot"></div>
     </section>
         <section class="vibe-band"><div class="home-section">
-      <div class="section-title editorial-title"><h3>Shop by Vibe <span>情境與曲風導購</span></h3><a href="products.html">探索全部 ↗</a></div>
+      <div class="section-title editorial-title"><h3>Shop by Vibe <span>情境與曲風導購</span></h3><a href="pages/products.html">探索全部 ↗</a></div>
       <div class="vibe-grid">
-        <a class="vibe-card" href="products.html?category=electric">
+        <a class="vibe-card" href="pages/products.html?category=electric">
           <div class="vibe-photo vibe-photo-indie" aria-hidden="true"></div>
           <div>
             <div class="vibe-card-head"><span class="vibe-en">Indie &amp; Rock</span><span class="vibe-arrow">↗</span></div>
@@ -47,7 +47,7 @@
           </div>
           <span>清脆單線圈與動態破音，適合樂團排練與現場演出。</span>
         </a>
-        <a class="vibe-card" href="products.html?category=acoustic">
+        <a class="vibe-card" href="pages/products.html?category=acoustic">
           <div class="vibe-photo vibe-photo-acoustic" aria-hidden="true"></div>
           <div>
             <div class="vibe-card-head"><span class="vibe-en">Singer-Songwriter</span><span class="vibe-arrow">↗</span></div>
@@ -55,7 +55,7 @@
           </div>
           <span>溫暖木質共鳴與舒適弦距，宿舍與咖啡廳都適合。</span>
         </a>
-        <a class="vibe-card" href="products.html?category=amps">
+        <a class="vibe-card" href="pages/products.html?category=amps">
           <div class="vibe-photo vibe-photo-practice" aria-hidden="true"></div>
           <div>
             <div class="vibe-card-head"><span class="vibe-en">Dorm &amp; Practice</span><span class="vibe-arrow">↗</span></div>
@@ -63,7 +63,7 @@
           </div>
           <span>支援耳機輸出的綜合效果器與小型音箱，不怕吵到室友。</span>
         </a>
-        <a class="vibe-card" href="products.html?category=accessory">
+        <a class="vibe-card" href="pages/products.html?category=accessory">
           <div class="vibe-photo vibe-photo-essentials" aria-hidden="true"></div>
           <div>
             <div class="vibe-card-head"><span class="vibe-en">Starter Essentials</span><span class="vibe-arrow">↗</span></div>
@@ -91,21 +91,21 @@
 </div></div></section>
     <section class="guide-band" aria-labelledby="guide-home-title">
       <div class="home-section">
-        <div class="section-title editorial-title"><h3 id="guide-home-title">Gear Journal <span>編輯專欄與選購指南</span></h3><a href="guides.html">查看全部</a></div>
+        <div class="section-title editorial-title"><h3 id="guide-home-title">Gear Journal <span>編輯專欄與選購指南</span></h3><a href="pages/guides.html">查看全部</a></div>
         <div class="guide-home-grid">
-          <a class="guide-home-card" href="guides.html#first-electric">
+          <a class="guide-home-card" href="pages/guides.html#first-electric">
             <span class="guide-topic">新手入門</span>
             <h4>第一把電吉他怎麼挑？SSS 與 HSS 拾音器配置全解析</h4>
             <p>從清亮單線圈到厚實雙線圈，了解不同配置如何影響你的選琴方向。</p>
             <span class="guide-read">閱讀文章</span>
           </a>
-          <a class="guide-home-card" href="guides.html#guitar-care">
+          <a class="guide-home-card" href="pages/guides.html#guitar-care">
             <span class="guide-topic">器材保養</span>
             <h4>台灣潮濕氣候必看！木吉他防潮與日常保養指南</h4>
             <p>認識溫濕度對木材的影響，掌握清潔、收納與弦線保養的基本方法。</p>
             <span class="guide-read">閱讀文章</span>
           </a>
-          <a class="guide-home-card" href="guides.html#practice-amp">
+          <a class="guide-home-card" href="pages/guides.html#practice-amp">
             <span class="guide-topic">宿舍練習</span>
             <h4>深夜也能自在練琴：小型音箱與耳機配置怎麼選？</h4>
             <p>從耳機輸出、音色切換到體積與操作，找到適合居家練習的設備。</p>
@@ -154,27 +154,27 @@
     <section class="home-section project-links">
       <div class="section-title editorial-title"><h3>More from Resona <span>更多服務與專題資訊</span></h3></div>
     <div class="home-feature-grid">
-      <a class="home-feature-card" href="team.html"><span class="f-ico">👥</span><strong>組員介紹與心得</strong><span>查看專題分工與學習心得</span></a>
-      <a class="home-feature-card" href="guestbook.html"><span class="f-ico">💬</span><strong>顧客留言板</strong><span>支援中文留言，最新發表置頂</span></a>
-      <a class="home-feature-card" href="member.html?tab=coupons"><span class="f-ico">🎫</span><strong>會員專屬優惠</strong><span>滿 NT$3,000 免運＋優惠碼折扣</span></a>
+      <a class="home-feature-card" href="pages/team.html"><span class="f-ico">👥</span><strong>組員介紹與心得</strong><span>查看專題分工與學習心得</span></a>
+      <a class="home-feature-card" href="pages/guestbook.html"><span class="f-ico">💬</span><strong>顧客留言板</strong><span>支援中文留言，最新發表置頂</span></a>
+      <a class="home-feature-card" href="pages/member.html?tab=coupons"><span class="f-ico">🎫</span><strong>會員專屬優惠</strong><span>滿 NT$3,000 免運＋優惠碼折扣</span></a>
       <div class="home-feature-card"><span class="f-ico">📊</span><strong>本站累積訪客人次</strong><span style="font-size:18px;font-weight:800;color:var(--brown);"><span class="visit-count">0</span> 人次</span></div>
     </div>
 
     </section>
 <section class="story"><div class="home-section">
-<div class="shop"><img src="images/campaign-story.jpg" alt="木質展間裡的吉他牆" loading="lazy">
-<div><small>RESONA MUSIC</small><h2>從第一個和弦<br>到第一次上台</h2><p>在 RESONA，選琴從你喜歡的歌開始。試聽清音與破音，挑一把拿起來就想彈的琴，再找齊練團和上台需要的配備。</p><a href="about.html">認識我們 ↗</a></div></div>
-<nav class="marks" aria-label="依品牌選購"><button type="button" data-brand-step="-1" aria-label="上一組品牌">‹</button><div id="brands"><div class="brand-loop-group"><a href="products.html?brand=AKAI">AKAI</a><a href="products.html?brand=Audio-Technica">Audio-Technica</a><a href="products.html?brand=BOSS">BOSS</a><a href="products.html?brand=Casio">Casio</a><a href="products.html?brand=Cort">Cort</a><a href="products.html?brand=D%27Addario">D&#x27;Addario</a><a href="products.html?brand=Dunlop">Dunlop</a><a href="products.html?brand=Epiphone">Epiphone</a><a href="products.html?brand=Ernie%20Ball">Ernie Ball</a><a href="products.html?brand=Fender">Fender</a><a href="products.html?brand=Focusrite">Focusrite</a><a href="products.html?brand=Gibson">Gibson</a><a href="products.html?brand=Hercules">Hercules</a><a href="products.html?brand=Ibanez">Ibanez</a><a href="products.html?brand=Kala">Kala</a><a href="products.html?brand=Kyser">Kyser</a><a href="products.html?brand=Marshall">Marshall</a><a href="products.html?brand=Martin">Martin</a><a href="products.html?brand=Meinl">Meinl</a><a href="products.html?brand=PRS">PRS</a><a href="products.html?brand=Pearl">Pearl</a><a href="products.html?brand=Roland">Roland</a><a href="products.html?brand=Shure">Shure</a><a href="products.html?brand=Squier">Squier</a><a href="products.html?brand=Stentor">Stentor</a><a href="products.html?brand=Takamine">Takamine</a><a href="products.html?brand=Taylor">Taylor</a><a href="products.html?brand=VOX">VOX</a><a href="products.html?brand=Vic%20Firth">Vic Firth</a><a href="products.html?brand=Yamaha">Yamaha</a></div></div><button type="button" data-brand-step="1" aria-label="下一組品牌">›</button></nav></div></section>
+<div class="shop"><img src="assets/images/campaign-story.jpg" alt="木質展間裡的吉他牆" loading="lazy">
+<div><small>RESONA MUSIC</small><h2>從第一個和弦<br>到第一次上台</h2><p>在 RESONA，選琴從你喜歡的歌開始。試聽清音與破音，挑一把拿起來就想彈的琴，再找齊練團和上台需要的配備。</p><a href="pages/about.html">認識我們 ↗</a></div></div>
+<nav class="marks" aria-label="依品牌選購"><button type="button" data-brand-step="-1" aria-label="上一組品牌">‹</button><div id="brands"><div class="brand-loop-group"><a href="pages/products.html?brand=AKAI">AKAI</a><a href="pages/products.html?brand=Audio-Technica">Audio-Technica</a><a href="pages/products.html?brand=BOSS">BOSS</a><a href="pages/products.html?brand=Casio">Casio</a><a href="pages/products.html?brand=Cort">Cort</a><a href="pages/products.html?brand=D%27Addario">D&#x27;Addario</a><a href="pages/products.html?brand=Dunlop">Dunlop</a><a href="pages/products.html?brand=Epiphone">Epiphone</a><a href="pages/products.html?brand=Ernie%20Ball">Ernie Ball</a><a href="pages/products.html?brand=Fender">Fender</a><a href="pages/products.html?brand=Focusrite">Focusrite</a><a href="pages/products.html?brand=Gibson">Gibson</a><a href="pages/products.html?brand=Hercules">Hercules</a><a href="pages/products.html?brand=Ibanez">Ibanez</a><a href="pages/products.html?brand=Kala">Kala</a><a href="pages/products.html?brand=Kyser">Kyser</a><a href="pages/products.html?brand=Marshall">Marshall</a><a href="pages/products.html?brand=Martin">Martin</a><a href="pages/products.html?brand=Meinl">Meinl</a><a href="pages/products.html?brand=PRS">PRS</a><a href="pages/products.html?brand=Pearl">Pearl</a><a href="pages/products.html?brand=Roland">Roland</a><a href="pages/products.html?brand=Shure">Shure</a><a href="pages/products.html?brand=Squier">Squier</a><a href="pages/products.html?brand=Stentor">Stentor</a><a href="pages/products.html?brand=Takamine">Takamine</a><a href="pages/products.html?brand=Taylor">Taylor</a><a href="pages/products.html?brand=VOX">VOX</a><a href="pages/products.html?brand=Vic%20Firth">Vic Firth</a><a href="pages/products.html?brand=Yamaha">Yamaha</a></div></div><button type="button" data-brand-step="1" aria-label="下一組品牌">›</button></nav></div></section>
 </main>
 
-  <!-- 課內：外部 JavaScript；先載入 for 迴圈工具，再載入資料與共用功能。 -->
-  <script src="js/course-helpers.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/backend.js"></script>
-  <script src="js/common-course.js"></script>
-  <script src="js/index.js"></script>
-<script src="js/resona-icons-course.js"></script>
-  <script src="js/brand-marquee.js"></script>
-  <script src="js/home-enhancements.js"></script>
+
+  <script src="assets/js/course-helpers.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/backend.js"></script>
+  <script src="assets/js/common-course.js"></script>
+  <script src="assets/js/index.js"></script>
+<script src="assets/js/resona-icons-course.js"></script>
+  <script src="assets/js/brand-marquee.js"></script>
+  <script src="assets/js/home-enhancements.js"></script>
 </body>
 </html>
